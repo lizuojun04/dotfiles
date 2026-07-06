@@ -1,0 +1,9 @@
+export FZF_DEFAULT_OPTS=$FZF_DEFAULT_OPTS'
+  --color=hl:#2eb3df,hl+:#10dfca
+  --color=fg:#c0caf5,fg+:#c0caf5
+  --color=pointer:#49dcf2
+  --color=marker:#1fc7ab
+  --color=info:#3c9892
+  --color=spinner:#30ed43
+  --color=header:#089660
+  --color=prompt:#7dcfff'

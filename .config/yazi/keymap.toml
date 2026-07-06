@@ -1,0 +1,8 @@
+"$schema" = "https://yazi-rs.github.io/schemas/keymap.json"
+
+[mgr]
+prepend_keymap = [
+    { on = "y", run = [ 'shell -- for path in %s; do echo "file://$path"; done | wl-copy -t text/uri-list', "yank" ], desc = "Yank selected files to system clipboard" },
+    { on = "!", run = 'shell "$SHELL" --block', desc = "Open $SHELL here" }
+]
+

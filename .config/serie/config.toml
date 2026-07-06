@@ -1,0 +1,10 @@
+[graph.color]
+
+branches = [
+  "#26D1AB",
+  "#28D156",
+  "#56B6C2",
+  "#61AFEF",
+  "#E5C07B",
+  "#C678DD",
+]

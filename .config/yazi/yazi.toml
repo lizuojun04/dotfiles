@@ -1,0 +1,13 @@
+"$schema" = "https://yazi-rs.github.io/schemas/yazi.json"
+
+[mgr]
+ratio = [ 1, 2, 2]
+
+[preview]
+tab_size = 4
+max_width = 1500
+max_height = 1500
+# image_filter = "triangle"
+image_filter = "catmull-rom"
+image_quality = 80
+

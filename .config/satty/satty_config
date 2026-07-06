@@ -1,0 +1,7 @@
+[general]
+fullscreen = true
+initial-tool = "crop"
+output-filename = "~/Pictures/Screenshots/%Y-%m-%d_%H:%M:%S.png"
+actions-on-enter = ["save-to-clipboard", "exit"]
+actions-on-escape = ["exit"]
+copy-command = "wl-copy"
