@@ -3,7 +3,8 @@ def pipe(src, dst):
     try:
         while True:
             d = src.recv(4096)
-            if not d: break
+            if not d:
+                break
             dst.sendall(d)
     except:
         pass
@@ -12,7 +13,8 @@ def pipe(src, dst):
 def handle(c):
     try:
         req = c.recv(4096).decode('utf-8', errors='ignore')
-        if not req: return
+        if not req:
+            return
         line = req.split('\r\n')[0]
         method, url, _ = line.split(' ')
         if method == 'CONNECT':
@@ -27,7 +29,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 s.bind(('127.0.0.1', 7890))
 s.listen(50)
-print('🚀 Python 正向代理已在 127.0.0.1:7890 启动！')
+print('python proxy startup in 127.0.0.1:7890')
 while True:
     try:
         c, _ = s.accept(); _thread.start_new_thread(handle, (c,))

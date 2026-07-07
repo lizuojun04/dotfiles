@@ -140,3 +140,11 @@ EOF
 
 rm *.tar.gz
 
+# TODO install font
+# 1. download JetBrainsMono Nerd AND FantasqueSansM Nerd Font 
+# 2. install
+# in ubuntu
+# for font_file in *.ttf *.otf; do
+#     sudo cp "$font_file" /usr/share/fonts/truetype/
+#     sudo fc-cache -f -v
+# done
