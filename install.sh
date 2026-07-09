@@ -22,6 +22,12 @@
 # curl -I https://google.com
 # 修改 copilot.lua 里面 nvm 的版本
 
+$USER_NAME=lizuojun
+$BASE=/path/to/$USER_NAME
+
+# 防止未创建
+touch $HOME/.zshrc
+
 cat << 'EOF' >> $HOME/.zshrc
 alias proxy_on="export HTTP_PROXY=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 ALL_PROXY=socks5h://127.0.0.1:7890"
 alias proxy_off="unset HTTP_PROXY HTTPS_PROXY ALL_PROXY"
@@ -65,13 +71,32 @@ curl -L -O https://github.com/neovim/neovim/releases/download/v0.11.7/nvim-linux
 chmod +x nvim-linux-x86_64.appimage
 ./nvim-linux-x86_64.appimage --appimage-extract
 mv squashfs-root $HOME/.local/bin/nvim_app
-echo 'export PATH="$HOME/.local/bin/nvim_app/AppRun:$PATH"' >> $HOME/.zshrc
+cat << 'EOF' >> $HOME/.zshrc
+alias nvim='$HOME/.local/bin/nvim_app/AppRun'
+
+EOF
 
 # 下载并安装 tree-sitter
 curl -L -O https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x86.gz
 gzip -d tree-sitter-linux-x86.gz
 chmod +x tree-sitter-linux-x86
 mv tree-sitter-linux-x86 $HOME/.local/bin/tree-sitter
+
+# 下载安装 imagemagick，mdmath.nvim 插件
+# TODO 一定要使用 apt 安装吗
+# curl -L -O https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-27/ImageMagick-7.1.2-27-gcc-x86_64.AppImage
+# chmod +x ImageMagick-7.1.2-27-gcc-x86_64.AppImage
+# ./ImageMagick-7.1.2-27-gcc-x86_64.AppImage --appimage-extract
+# mv squashfs-root $HOME/.local/bin/imagemagick_app
+# cat << 'EOF' >> $HOME/.zshrc
+# alias imagemagick='$HOME/.local/bin/imagemagick_app/AppRun'
+#
+# EOF
+# sudo apt install -y imagemagick
+
+# 下载并安装 rsvg-convert，mdmath.nvim 插件
+# TODO 一定要使用 apt 安装吗
+# sudo apt install -y librsvg2-bin
 
 # 下载并安装 nvm npm
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | bash
@@ -141,6 +166,7 @@ EOF
 rm *.tar.gz
 
 # TODO install font
+# 这个应该不是在服务器上安装，而是在自己的电脑上安装
 # 1. download JetBrainsMono Nerd AND FantasqueSansM Nerd Font 
 # 2. install
 # in ubuntu
