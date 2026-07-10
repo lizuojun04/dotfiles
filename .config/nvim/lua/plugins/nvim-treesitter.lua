@@ -59,7 +59,8 @@ return {
                 "typescript",
                 "tsx",
                 "json",
-                "rust"
+                "rust",
+                "bash"
             },
 
             highlight = {

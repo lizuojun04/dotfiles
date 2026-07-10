@@ -29,7 +29,8 @@ return {
 					"cssls",
                     "ts_ls",
 					"html",
-                    "jsonls"
+                    "jsonls",
+                    "bashls"
 				},
 				automatic_enable = {
 					exclude = {},
@@ -117,6 +118,15 @@ return {
         })
         vim.lsp.enable("rust_analyzer")
 
+        vim.lsp.config("bashls", {
+            filetypes = {
+                "sh",
+                "bash",
+                "zsh"
+            },
+        })
+        vim.lsp.enable("bashls")
+
         vim.lsp.config("clangd", {
             capabilities = capabilities,
             cmd = {
@@ -129,5 +139,7 @@ return {
                 "--fallback-style=llvm",
             }
         })
+        vim.lsp.enable("clangd")
+
 	end,
 }
