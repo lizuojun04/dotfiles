@@ -60,7 +60,8 @@ return {
                 "tsx",
                 "json",
                 "rust",
-                "bash"
+                "bash",
+                "yaml"
             },
 
             highlight = {

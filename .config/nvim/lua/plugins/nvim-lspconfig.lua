@@ -30,7 +30,8 @@ return {
                     "ts_ls",
 					"html",
                     "jsonls",
-                    "bashls"
+                    "bashls",
+                    "yamlls"
 				},
 				automatic_enable = {
 					exclude = {},
@@ -140,6 +141,24 @@ return {
             }
         })
         vim.lsp.enable("clangd")
+
+        vim.lsp.config("yamlls", {
+            settings = {
+                yaml = {
+                    -- schemas = {
+                    --     ["https://json.schemastore.org/github-workflow.json"] = ".github/workflows/*",
+                    --     ["https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json"] = "*docker-compose*.yml",
+                    -- },
+                    validate = true,
+                    completion = true,
+                    hover = true,
+                    format = {
+                        enable = true,
+                    },
+                },
+            },
+        })
+        vim.lsp.enable("yamlls")
 
 	end,
 }

@@ -29,5 +29,7 @@ spec("nvim-outline")
 spec("nvim-copilot")
 spec("nvim-comment")
 spec("nvim-gitsigns")
+spec("nvim-highlight-colors")
+spec("nvim-ansi")
 
 require("plugins.lazy")

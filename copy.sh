@@ -1,20 +1,34 @@
 #!/bin/zsh
 
 # 还有在 .bashrc 中 fzf, zoxide
+echo fzf
 cp -r ~/.config/fzf     ./.config/
+echo hypr
 cp -r ~/.config/hypr    ./.config/
+echo kitty
 cp -r ~/.config/kitty   ./.config/
+echo nvim
 cp -r ~/.config/nvim    ./.config/
+echo satty
 cp -r ~/.config/satty   ./.config/
+echo serie
 cp -r ~/.config/serie   ./.config/
+echo waybar
 cp -r ~/.config/waybar  ./.config/
+echo yazi
 cp -r ~/.config/yazi    ./.config/
+echo bat
 cp -r ~/.config/bat     ./.config/
+echo lazygit
 cp -r ~/.config/lazygit ./.config/
 
+echo .bashrc
 cp ~/.bashrc .
+echo .zshrc
 cp ~/.zshrc  .
+echo pear-tree.zsh-theme
 cp ~/.oh-my-zsh/themes/pear-tree.zsh-theme .
+echo .tmux.conf
 cp ~/.tmux.conf .
 # TODO 还有 .opencode
 
