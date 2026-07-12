@@ -7,8 +7,8 @@ return {
     ---@type render.md.UserConfig
     opts = {
         latex = {
-            enabled = false,
-            render_modes = false,
+            enabled = false, -- 可按照自己需求来确认是否开启
+            render_modes = true,
             converter = { 'utftex' },
             highlight = 'RenderMarkdownMath',
             position = 'above',

@@ -77,10 +77,20 @@ alias nvim='$HOME/.local/bin/nvim_app/AppRun'
 EOF
 
 # 下载并安装 tree-sitter
-curl -L -O https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x86.gz
-gzip -d tree-sitter-linux-x86.gz
-chmod +x tree-sitter-linux-x86
-mv tree-sitter-linux-x86 $HOME/.local/bin/tree-sitter
+curl -L -O https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x64.gz
+gzip -d tree-sitter-linux-x64.gz
+chmod +x tree-sitter-linux-x64
+mv tree-sitter-linux-x64 $HOME/.local/bin/tree-sitter
+
+# sudo apt install libtool
+git clone https://github.com/bartp5/libtexprintf.git
+cd libtexprintf
+./autogen.sh
+./configure --prefix=$HOME/.local
+make
+make install
+cd ..
+rm -rf libtexprintf
 
 # 下载安装 imagemagick，mdmath.nvim 插件
 # TODO 一定要使用 apt 安装吗

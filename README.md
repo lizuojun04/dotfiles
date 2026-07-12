@@ -20,4 +20,17 @@ sudo chsh -s $(which zsh)
 bash install.sh
 ```
 
+更新 tmux 版本
+要修改脚本里面的版本和原 tmux path 路径
+```sh
+chmod +x tmux-install-upgrade.sh
+sudo -E ./tmux-install-upgrade.sh
+```
+
 记得修改所有脚本里面的 `$USER_NAME` 和 `$BASE`
+
+使用
+```sh
+kitten ssh <remote-host>
+```
+会自动在服务器中下载 kitten
