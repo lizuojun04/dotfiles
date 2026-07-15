@@ -38,6 +38,8 @@ source $HOME/.zshrc
 
 # 防止首次运行 nvim，下载插件失败
 mkdir -p $HOME/.ssh
+# git config --global url."https://github.com/".insteadOf "git@github.com:"
+# git config --global --unset url."https://github.com/".insteadOf
 ssh-keyscan github.com >> $HOME/.ssh/known_hosts
 
 # 下载并配置 oh-my-zsh
@@ -67,7 +69,7 @@ EOF
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> $HOME/.zshrc
 
 # 下载并安装 nvim
-curl -L -O https://github.com/neovim/neovim/releases/download/v0.11.7/nvim-linux-x86_64.appimage
+curl -L -O https://github.com/neovim/neovim/releases/download/v0.10.4/nvim-linux-x86_64.appimage
 chmod +x nvim-linux-x86_64.appimage
 ./nvim-linux-x86_64.appimage --appimage-extract
 mv squashfs-root $HOME/.local/bin/nvim_app
