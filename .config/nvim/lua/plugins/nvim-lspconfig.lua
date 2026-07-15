@@ -13,6 +13,7 @@ end
 return {
 	"neovim/nvim-lspconfig",
     -- event = "InsertEnter",
+    tag = "v2.0.0",
 	dependencies = {
 		-- 通过mason来自动安装语言服务器并启用
 		{ "mason-org/mason.nvim", opts = {} },
@@ -24,18 +25,16 @@ return {
 					"marksman",
                     "pyright",
                     "clangd",
-                    "svlangserver",
+                    -- "svlangserver",
                     "texlab",
 					"cssls",
                     "ts_ls",
 					"html",
                     "jsonls",
-                    "bashls",
-                    "yamlls"
+                    -- "nil_ls"
+                    -- "nixfmt"
 				},
-				automatic_enable = {
-					exclude = {},
-				},
+				automatic_enable = false,
 			},
 		},
 		{ "MysticalDevil/inlay-hints.nvim", event = "LspAttach" },
@@ -72,7 +71,9 @@ return {
         local capabilities = vim.lsp.protocol.make_client_capabilities()
         capabilities.offsetEncoding = { "utf-16" }
 
-		vim.lsp.config("lua_ls", {
+        local lspconfig = require("lspconfig")
+
+		lspconfig.lua_ls.setup({
 			settings = {
 				["Lua"] = {
 					hint = { -- Lua开启hints
@@ -89,9 +90,8 @@ return {
 				},
 			},
 		})
-        vim.lsp.enable("lua_ls")
 
-        vim.lsp.config('pyright', {
+        lspconfig.pyright.setup({
             settings = {
                 python = {
                     -- pythonPath = get_python_path()
@@ -99,9 +99,8 @@ return {
                 }
             }
         })
-        vim.lsp.enable("pyright")
 
-        vim.lsp.config("rust_analyzer", {
+        lspconfig.rust_analyzer.setup({
             capabilities = capabilities,
             settings = {
                 ["rust-analyzer"] = {
@@ -117,18 +116,8 @@ return {
                 },
             },
         })
-        vim.lsp.enable("rust_analyzer")
 
-        vim.lsp.config("bashls", {
-            filetypes = {
-                "sh",
-                "bash",
-                "zsh"
-            },
-        })
-        vim.lsp.enable("bashls")
-
-        vim.lsp.config("clangd", {
+        lspconfig.clangd.setup({
             capabilities = capabilities,
             cmd = {
                 "clangd",
@@ -140,25 +129,12 @@ return {
                 "--fallback-style=llvm",
             }
         })
-        vim.lsp.enable("clangd")
 
-        vim.lsp.config("yamlls", {
-            settings = {
-                yaml = {
-                    -- schemas = {
-                    --     ["https://json.schemastore.org/github-workflow.json"] = ".github/workflows/*",
-                    --     ["https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json"] = "*docker-compose*.yml",
-                    -- },
-                    validate = true,
-                    completion = true,
-                    hover = true,
-                    format = {
-                        enable = true,
-                    },
-                },
-            },
-        })
-        vim.lsp.enable("yamlls")
+        for _, server in ipairs({
+            "marksman", "cssls", "ts_ls", "html", "jsonls", "texlab",
+        }) do
+            lspconfig[server].setup({})
+        end
 
 	end,
 }
