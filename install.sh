@@ -25,12 +25,23 @@
 $USER_NAME=lizuojun
 $BASE=/path/to/$USER_NAME
 
+# install kitty
+# TODO desktop integration on linux
+curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
+
 # 防止未创建
 touch $HOME/.zshrc
 
 cat << 'EOF' >> $HOME/.zshrc
-alias proxy_on="export HTTP_PROXY=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 ALL_PROXY=socks5h://127.0.0.1:7890"
-alias proxy_off="unset HTTP_PROXY HTTPS_PROXY ALL_PROXY"
+alias proxy_on="
+export HTTP_PROXY=http://127.0.0.1:7890
+export HTTPS_PROXY=http://127.0.0.1:7890
+export ALL_PROXY=socks5h://127.0.0.1:7890
+export http_proxy=http://127.0.0.1:7890
+export https_proxy=http://127.0.0.1:7890
+export all_proxy=socks5h://127.0.0.1:7890
+"
+alias proxy_off="unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"
 proxy_on
 
 EOF
@@ -38,6 +49,8 @@ source $HOME/.zshrc
 
 # 防止首次运行 nvim，下载插件失败
 mkdir -p $HOME/.ssh
+# git config --global url."https://github.com/".insteadOf "git@github.com:"
+# git config --global --unset url."https://github.com/".insteadOf
 ssh-keyscan github.com >> $HOME/.ssh/known_hosts
 
 # 下载并配置 oh-my-zsh
