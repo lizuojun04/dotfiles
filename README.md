@@ -34,3 +34,22 @@ sudo -E ./tmux-install-upgrade.sh
 kitten ssh <remote-host>
 ```
 会自动在服务器中下载 kitten
+
+如果需要 github 的 https 下载
+```bash
+git config --global url."https://github.com/".insteadOf "git@github.com:"
+git config --global --unset url."https://github.com/".insteadOf
+```
+
+如果需要代理
+```bash
+curl -L -O https://gh-proxy.com/https://github.com/****"
+```
+
+
+> [!TODO]
+> - [ ] `install.sh` 脚本
+>      - [ ] 支持 `--use-mirror` 参数
+>      - [ ] 支持选择当前的 `SHELL` 是 bash 还是 zsh
+>      - [ ] 支持不安装东西，但是能够修改 `.bash` 和 `.zsh`
+
