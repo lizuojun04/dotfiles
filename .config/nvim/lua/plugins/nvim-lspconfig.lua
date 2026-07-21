@@ -25,14 +25,12 @@ return {
 					"marksman",
                     "pyright",
                     "clangd",
-                    -- "svlangserver",
                     "texlab",
 					"cssls",
                     "ts_ls",
 					"html",
                     "jsonls",
-                    -- "nil_ls"
-                    -- "nixfmt"
+                    "bashls"
 				},
 				automatic_enable = false,
 			},
@@ -131,7 +129,7 @@ return {
         })
 
         for _, server in ipairs({
-            "marksman", "cssls", "ts_ls", "html", "jsonls", "texlab",
+            "marksman", "cssls", "ts_ls", "html", "jsonls", "texlab", "bashls"
         }) do
             lspconfig[server].setup({})
         end
