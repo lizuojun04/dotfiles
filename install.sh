@@ -94,20 +94,20 @@ main() {
 
     # 防止未创建
     if ! [ -e "$HOME/.zshrc" ]; then
-        touch $HOME/.zshrc
+        touch "$HOME/.zshrc"
     fi
 
     # 防止未创建
     if ! [ -d "$HOME/.local/bin/" ]; then
-        mkdir -p $HOME/.local/bin
+        mkdir -p "$HOME/.local/bin"
     fi
 
     if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.zshrc" &> /dev/null; then
-        echo 'export PATH="$HOME/.local/bin:$PATH"' >> $HOME/.zshrc
+        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
     fi
     if [ "$USE_PROXY" -eq 1 ]; then
         if ! grep -q -E "proxy_on|proxy_off" "$HOME/.zshrc" &> /dev/null; then
-            cat << 'EOF' >> $HOME/.zshrc
+            cat << 'EOF' >> "$HOME/.zshrc"
 alias proxy_on="
 export HTTP_PROXY=http://127.0.0.1:7890
 export HTTPS_PROXY=http://127.0.0.1:7890
@@ -138,13 +138,13 @@ EOF
         ZSH="$HOME/.oh-my-zsh"
         ZSH_CUSTOM="$HOME/.oh-my-zsh/custom"
         if [ -e "$BASE/pear-tree.zsh-theme" ]; then
-            cp $BASE/pear-tree.zsh-theme $HOME/.oh-my-zsh/themes/pear-tree.zsh-theme
+            cp "$BASE/pear-tree.zsh-theme" "$HOME/.oh-my-zsh/themes/pear-tree.zsh-theme"
         else
             echo "$BASE/pear-tree.zsh-theme not found"
         fi
-        git clone https://github.com/zsh-users/zsh-autosuggestions $ZSH_CUSTOM/plugins/zsh-autosuggestions
-        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git $ZSH_CUSTOM/plugins/zsh-syntax-highlighting
-        cat << 'EOF' >> $HOME/.zshrc
+        git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+        cat << 'EOF' >> "$HOME/.zshrc"
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="pear-tree"
 export VIRTUAL_ENV_DISABLE_PROMPT=1
@@ -171,8 +171,8 @@ EOF
         curl -L -O ${GITHUB_PREFIX}https://github.com/neovim/neovim/releases/download/v0.11.7/nvim-linux-x86_64.appimage
         chmod +x nvim-linux-x86_64.appimage
         ./nvim-linux-x86_64.appimage --appimage-extract
-        mv squashfs-root $HOME/.local/bin/nvim_app
-        cat << 'EOF' >> $HOME/.zshrc
+        mv squashfs-root "$HOME/.local/bin/nvim_app"
+        cat << 'EOF' >> "$HOME/.zshrc"
 alias nvim='$HOME/.local/bin/nvim_app/AppRun'
 
 EOF
@@ -185,7 +185,7 @@ EOF
         curl -L -O ${GITHUB_PREFIX}https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x64.gz
         gzip -d tree-sitter-linux-x64.gz
         chmod +x tree-sitter-linux-x64
-        mv tree-sitter-linux-x64 $HOME/.local/bin/tree-sitter
+        mv tree-sitter-linux-x64 "$HOME/.local/bin/tree-sitter"
     else
         echo "tree-sitter installed"
     fi
@@ -195,7 +195,7 @@ EOF
         git clone https://github.com/bartp5/libtexprintf.git
         cd libtexprintf
         ./autogen.sh
-        ./configure --prefix=$HOME/.local
+        ./configure --prefix="$HOME/.local"
         make
         make install
         cd ..
@@ -222,11 +222,12 @@ EOF
 
     # 下载并安装 nvm npm
     # 各种语言服务器以及 opencode 的安装都需要 npm
+    # TODO 会有 .nvm 文件夹，是否需要移动到 BASE
     export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
     [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
     if ! command -v nvm &> /dev/null; then
         curl -o- ${GITHUB_PREFIX}https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | bash
-        cat << 'EOF' >> $HOME/.zshrc
+        cat << 'EOF' >> "$HOME/.zshrc"
 # nvm
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -249,8 +250,8 @@ EOF
         curl -O -L ${GITHUB_PREFIX}https://github.com/junegunn/fzf/releases/download/v0.67.0/fzf-0.67.0-linux_amd64.tar.gz
         tar -xzf fzf-0.67.0-linux_amd64.tar.gz
         chmod +x fzf
-        mv fzf $HOME/.local/bin/fzf
-        cat << 'EOF' >> $HOME/.zshrc
+        mv fzf "$HOME/.local/bin/fzf"
+        cat << 'EOF' >> "$HOME/.zshrc"
 # Set up fzf key bindings and fuzzy completion
 source <(fzf --zsh)
 [ -f ~/.config/fzf/fzf.zsh ] && source ~/.config/fzf/fzf.zsh
@@ -263,7 +264,7 @@ EOF
     # 下载并安装 zoxide
     if ! command -v zoxide &> /dev/null; then
         curl -sSfL ${GITHUB_PREFIX}https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
-        cat << 'EOF' >> $HOME/.zshrc
+        cat << 'EOF' >> "$HOME/.zshrc"
 # zoxide
 eval "$(zoxide init zsh)"
 alias cd='z'
@@ -279,7 +280,7 @@ EOF
     # 还有 opencode 的配置文件
     if ! command -v opencode &> /dev/null; then
         curl -fsSL https://opencode.ai/install | bash
-        cat << 'EOF' >> $HOME/.zshrc
+        cat << 'EOF' >> "$HOME/.zshrc"
 # opencode
 OPENCODE_ENABLE_EXA=1
 export PATH=$HOME/.opencode/bin:$PATH
@@ -294,7 +295,7 @@ EOF
         curl -L -O ${GITHUB_PREFIX}https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz
         tar -xf bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz
         chmod +x bat-v0.26.1-x86_64-unknown-linux-gnu/bat
-        mv bat-v0.26.1-x86_64-unknown-linux-gnu/bat $HOME/.local/bin/bat
+        mv bat-v0.26.1-x86_64-unknown-linux-gnu/bat "$HOME/.local/bin/bat"
         # 建立theme 缓存
         bat cache --build
         rm -r bat-v0.26.1-x86_64-unknown-linux-gnu
@@ -308,9 +309,9 @@ EOF
         mkdir lazygit
         tar -xf lazygit_0.59.0_linux_x86_64.tar.gz -C lazygit
         chmod +x lazygit/lazygit
-        mv lazygit/lazygit $HOME/.local/bin/lazygit
+        mv lazygit/lazygit "$HOME/.local/bin/lazygit"
         rm -r lazygit
-        cat << 'EOF' >> $HOME/.zshrc
+        cat << 'EOF' >> "$HOME/.zshrc"
 alias lg="lazygit"
 
 EOF
@@ -328,7 +329,7 @@ EOF
     #     sudo fc-cache -f -v
     # done
 
-    rm -f *.tar.gz
+    rm -f -- *.tar.gz
 
     cleanup_mirror
 }
