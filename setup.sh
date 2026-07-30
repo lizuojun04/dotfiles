@@ -11,11 +11,12 @@ mkdir $BASE/.local
 ln -s $BASE/.local $HOME/.local
 mkdir $BASE/Codespace
 ln -s $BASE/Codespace $HOME/Codespace
-# TODO .opencode 和 .nvm 不确定是先安装再移动还是可以直接先创建文件夹
+# TODO 下面的这些文件夹不确定能否提前创建
+# .oh-my-zsh 是不行的
 # mkdir $BASE/.nvm
 # ln -s $BASE/.nvm $HOME/.nvm
 # mkdir $BASE/.opencode
 # ln -s $BASE/.opencode $HOME/.opencode
-# ln -s $BASE/.zshrc $HOME/.zshrc
-# ln -s $BASE/.bashrc $HOME/.bashrc
+# mkdir $BASE/.oh-my-zsh
+# ln -s $BASE/.oh-my-zsh $HOME/.oh-my-zsh
 

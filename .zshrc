@@ -75,16 +75,6 @@ fi
 unset __conda_setup
 # <<< conda initialize <<<
 
-# for computer organization
-# export PATH=$HOME/App/riscv64-unknown-elf-gcc-10.1.0-2020.08.2-x86_64-linux-ubuntu14/bin:$PATH
-# export PATH=$HOME/App/riscv-qemu-5.1.0-2020.08.1-x86_64-linux-ubuntu14/bin:$PATH
-
-# for operation system
-export PATH="$HOME/App/qemu-7.0.0/build/:$PATH"
-export PATH="$HOME/App/qemu-7.0.0/build/riscv64-softmmu:$PATH"
-export PATH="$HOME/App/qemu-7.0.0/build/riscv64-linux-user:$PATH"
-# export PATH="$HOME/App/riscv64-unknown-elf-gcc-8.3.0-2020.04.1-x86_64-linux-ubuntu14/bin:$PATH"
-
 # app alias
 # alias planify='flatpak run io.github.alainm23.planify'
 alias opencomic='flatpak run app.opencomic.OpenComic'
@@ -168,5 +158,5 @@ alias cd='z'
 
 . "$HOME/.local/bin/env"
 
-export PATH="$HOME/App/oss-cad-suite/bin:$PATH"
-
+fpath=($HOME/.zsh-complete $fpath)
+export RIPGREP_CONFIG_PATH=/home/lizuojun/.config/.ripgreprc

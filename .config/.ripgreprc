@@ -1,0 +1,8 @@
+--colors=path:fg:0x7A,0xA2,0xF7
+--colors=path:style:bold
+--colors=line:fg:0xBB,0x9A,0xF7
+--colors=line:style:italic
+--colors=match:fg:0xFF,0x9E,0x64
+--colors=match:style:bold
+
+--context-separator=----------------------------------------------------

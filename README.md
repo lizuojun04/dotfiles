@@ -49,10 +49,12 @@ curl -L -O https://gh-proxy.com/https://github.com/****"
 
 > [!TODO]
 > - [ ] `install.sh` 脚本
->      - [ ] 支持 `--use-mirror` 参数
+>      - [x] 支持 `--use-mirror` 参数
 >      - [ ] 支持选择当前的 `SHELL` 是 bash 还是 zsh
->      - [ ] 支持不安装东西，但是能够修改 `.bash` 和 `.zsh`
->      - [ ] 代理的问题
+>      - [x] 支持不安装东西，但是能够修改 `.bash` 和 `.zsh`
+>      - [x] 代理的问题
 >      - [x] 镜像
 >      - [ ] 不安装多余的软件
+>      - [ ] 输出安装成功的信息
+>      - [ ] `set -e`
 

@@ -21,6 +21,8 @@ echo bat
 cp -r ~/.config/bat     ./.config/
 echo lazygit
 cp -r ~/.config/lazygit ./.config/
+echo ripgrep
+cp ~/.config/.ripgreprc ./.config/
 
 echo .bashrc
 cp ~/.bashrc .

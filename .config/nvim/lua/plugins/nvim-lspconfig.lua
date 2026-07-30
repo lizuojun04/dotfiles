@@ -38,6 +38,14 @@ return {
 				},
 			},
 		},
+        {
+            "WhoIsSethDaniel/mason-tool-installer.nvim",
+            opts = {
+                ensure_installed = {
+                    "shellcheck"
+                }
+            }
+        },
 		{ "MysticalDevil/inlay-hints.nvim", event = "LspAttach" },
 	},
 	config = function()

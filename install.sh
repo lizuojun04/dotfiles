@@ -89,7 +89,7 @@ main() {
     if ! command -v kitty &> /dev/null; then
         curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
     else
-        echo "kitty installed"
+        echo "[SUCCESS] kitty installed"
     fi
 
     # 防止未创建
@@ -102,25 +102,7 @@ main() {
         mkdir -p "$HOME/.local/bin"
     fi
 
-    if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.zshrc" &> /dev/null; then
-        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
-    fi
     if [ "$USE_PROXY" -eq 1 ]; then
-        if ! grep -q -E "proxy_on|proxy_off" "$HOME/.zshrc" &> /dev/null; then
-            cat << 'EOF' >> "$HOME/.zshrc"
-alias proxy_on="
-export HTTP_PROXY=http://127.0.0.1:7890
-export HTTPS_PROXY=http://127.0.0.1:7890
-export ALL_PROXY=socks5h://127.0.0.1:7890
-export http_proxy=http://127.0.0.1:7890
-export https_proxy=http://127.0.0.1:7890
-export all_proxy=socks5h://127.0.0.1:7890
-"
-alias proxy_off="unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"
-proxy_on
-
-EOF
-        fi
         export HTTP_PROXY=http://127.0.0.1:7890
         export HTTPS_PROXY=http://127.0.0.1:7890
         export ALL_PROXY=socks5h://127.0.0.1:7890
@@ -140,7 +122,7 @@ EOF
         if [ -e "$BASE/pear-tree.zsh-theme" ]; then
             cp "$BASE/pear-tree.zsh-theme" "$HOME/.oh-my-zsh/themes/pear-tree.zsh-theme"
         else
-            echo "$BASE/pear-tree.zsh-theme not found"
+            echo "[ERROR] $BASE/pear-tree.zsh-theme not found"
         fi
         git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
         git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
@@ -163,11 +145,35 @@ EOF
             ln -s "$BASE/.oh-my-zsh" "$HOME/.oh-my-zsh"
         fi
     else
-        echo "omz install"
+        echo "[SUCCESS] omz installed"
+    fi
+
+    # omz 会备份覆盖原本的 .zshrc
+    # 需要将所有对 .zshrc 的修改放在 omz 之后
+    if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.zshrc" &> /dev/null; then
+        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
+    fi
+
+    if [ "$USE_PROXY" -eq 1 ]; then
+        if ! grep -q -E "proxy_on|proxy_off" "$HOME/.zshrc" &> /dev/null; then
+            cat << 'EOF' >> "$HOME/.zshrc"
+alias proxy_on="
+export HTTP_PROXY=http://127.0.0.1:7890
+export HTTPS_PROXY=http://127.0.0.1:7890
+export ALL_PROXY=socks5h://127.0.0.1:7890
+export http_proxy=http://127.0.0.1:7890
+export https_proxy=http://127.0.0.1:7890
+export all_proxy=socks5h://127.0.0.1:7890
+"
+alias proxy_off="unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"
+proxy_on
+
+EOF
+        fi
     fi
 
     # 下载并安装 nvim
-    if ! command -v nvim &> /dev/null; then
+    if ! [ -f "$HOME/.local/bin/nvim_app/AppRun" ]; then
         curl -L -O ${GITHUB_PREFIX}https://github.com/neovim/neovim/releases/download/v0.11.7/nvim-linux-x86_64.appimage
         chmod +x nvim-linux-x86_64.appimage
         ./nvim-linux-x86_64.appimage --appimage-extract
@@ -176,32 +182,42 @@ EOF
 alias nvim='$HOME/.local/bin/nvim_app/AppRun'
 
 EOF
+        rm -rf nvim-linux-x86_64.appimage
     else
-        echo "nvim installed"
+        echo "[SUCCESS] nvim installed"
     fi
     
     # 下载并安装 tree-sitter
     if ! command -v tree-sitter &> /dev/null; then
         curl -L -O ${GITHUB_PREFIX}https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x64.gz
-        gzip -d tree-sitter-linux-x64.gz
-        chmod +x tree-sitter-linux-x64
-        mv tree-sitter-linux-x64 "$HOME/.local/bin/tree-sitter"
+        if ! command -v gzip &> /dev/null; then
+            gzip -d tree-sitter-linux-x64.gz
+            chmod +x tree-sitter-linux-x64
+            mv tree-sitter-linux-x64 "$HOME/.local/bin/tree-sitter"
+        else
+            echo "[ERROR] gzip not found, please install gzip first"
+        fi
+        rm -rf tree-sitter-linux-x64.gz
     else
-        echo "tree-sitter installed"
+        echo "[SUCCESS] tree-sitter installed"
     fi
 
     if ! command -v utftex &> /dev/null; then
         # sudo apt install libtool
-        git clone https://github.com/bartp5/libtexprintf.git
-        cd libtexprintf
-        ./autogen.sh
-        ./configure --prefix="$HOME/.local"
-        make
-        make install
-        cd ..
-        rm -rf libtexprintf
+        if git clone https://github.com/bartp5/libtexprintf.git; then
+            cd libtexprintf &&
+            ./autogen.sh &&
+            ./configure --prefix="$HOME/.local" &&
+            make &&
+            make install
+
+            cd ..
+            rm -rf libtexprintf
+        else
+            echo "[ERROR] libtexprintf clone failed"
+        fi
     else
-        echo "utftex installed"
+        echo "[SUCCESS] utftex installed"
     fi
 
     # 下载安装 imagemagick，mdmath.nvim 插件
@@ -236,13 +252,13 @@ export NVM_DIR="$HOME/.nvm"
 EOF
         [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
     else
-        echo "nvm installed"
+        echo "[SUCCESS] nvm installed"
     fi
 
     if ! nvm ls 24 | grep -q 'v24' &> /dev/null; then
         nvm install 24
     else
-        echo "node 24 installed"
+        echo "[SUCCESS] node 24 installed"
     fi
 
     # 下载并安装 fzf
@@ -257,8 +273,9 @@ source <(fzf --zsh)
 [ -f ~/.config/fzf/fzf.zsh ] && source ~/.config/fzf/fzf.zsh
 
 EOF
+        rm -rf fzf-0.67.0-linux_amd64.tar.gz
     else
-        echo "fzf installed"
+        echo "[SUCCESS] fzf installed"
     fi
 
     # 下载并安装 ripgrep
@@ -271,14 +288,18 @@ EOF
         if ! [ -d "$dir" ]; then
             mkdir -p "$dir"
             ./ripgrep-15.1.0-x86_64-unknown-linux-musl/rg --generate complete-zsh > "$dir/_rg"
-            if ! grep -q "fpath=($HOME/.zsh-complete $fpath)" "$HOME/.zshrc" &> /dev/null; then
-                echo "fpath=($HOME/.zsh-complete $fpath)" >> "$HOME/.zshrc"
+            if ! grep -q 'fpath=($HOME/.zsh-complete $fpath)' "$HOME/.zshrc" &> /dev/null; then
+                echo 'fpath=($HOME/.zsh-complete $fpath)' >> "$HOME/.zshrc"
+            fi
+            if ! grep -q 'export RIPGREP_CONFIG_PATH=$HOME/.config/ripgrep.conf' "$HOME/.zshrc" &> /dev/null; then
+                echo 'export RIPGREP_CONFIG_PATH=$HOME/.config/ripgrep.conf' >> "$HOME/.zshrc"
             fi
         fi
         mv ripgrep-15.1.0-x86_64-unknown-linux-musl/rg "$HOME/.local/bin/rg"
         rm -rf ripgrep-15.1.0-x86_64-unknown-linux-musl
+        rm -rf ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz
     else
-        echo "ripgrep installed"
+        echo "[SUCCESS] ripgrep installed"
     fi
 
     # 下载并安装 zoxide
@@ -291,7 +312,7 @@ alias cd='z'
 
 EOF
     else
-        echo "zoxide installed"
+        echo "[SUCCESS] zoxide installed"
     fi
 
     # 下载并安装 opencode
@@ -307,7 +328,7 @@ export PATH=$HOME/.opencode/bin:$PATH
 
 EOF
     else
-        echo "opencode installed"
+        echo "[SUCCESS] opencode installed"
     fi
 
     # 下载并安装 bat
@@ -319,8 +340,9 @@ EOF
         # 建立theme 缓存
         bat cache --build
         rm -r bat-v0.26.1-x86_64-unknown-linux-gnu
+        rm -rf bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz
     else
-        echo "bat installed"
+        echo "[SUCCESS] bat installed"
     fi
 
     # 下载并安装 lazygit
@@ -330,13 +352,14 @@ EOF
         tar -xf lazygit_0.59.0_linux_x86_64.tar.gz -C lazygit
         chmod +x lazygit/lazygit
         mv lazygit/lazygit "$HOME/.local/bin/lazygit"
-        rm -r lazygit
         cat << 'EOF' >> "$HOME/.zshrc"
 alias lg="lazygit"
 
 EOF
+        rm -r lazygit
+        rm -rf lazygit_0.59.0_linux_x86_64.tar.gz
     else
-        echo "lazygit installed"
+        echo "[SUCCESS] lazygit installed"
     fi
 
     # TODO install font
@@ -350,17 +373,10 @@ EOF
     # done
 
     rm -f -- *.tar.gz
+    rm -f -- *.gz
 
     cleanup_mirror
 }
 
 main "$@"
-
-
-
-
-
-
-
-
 
