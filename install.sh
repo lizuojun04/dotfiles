@@ -261,6 +261,26 @@ EOF
         echo "fzf installed"
     fi
 
+    # 下载并安装 ripgrep
+    # bash 自动补全需要别的配置
+    if ! command -v rg &> /dev/null; then
+        curl -L -O ${GITHUB_PREFIX}https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz
+        tar -xzf ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz
+        chmod +x ./ripgrep-15.1.0-x86_64-unknown-linux-musl/rg
+        dir="$HOME/.zsh-complete"
+        if ! [ -d "$dir" ]; then
+            mkdir -p "$dir"
+            ./ripgrep-15.1.0-x86_64-unknown-linux-musl/rg --generate complete-zsh > "$dir/_rg"
+            if ! grep -q "fpath=($HOME/.zsh-complete $fpath)" "$HOME/.zshrc" &> /dev/null; then
+                echo "fpath=($HOME/.zsh-complete $fpath)" >> "$HOME/.zshrc"
+            fi
+        fi
+        mv ripgrep-15.1.0-x86_64-unknown-linux-musl/rg "$HOME/.local/bin/rg"
+        rm -rf ripgrep-15.1.0-x86_64-unknown-linux-musl
+    else
+        echo "ripgrep installed"
+    fi
+
     # 下载并安装 zoxide
     if ! command -v zoxide &> /dev/null; then
         curl -sSfL ${GITHUB_PREFIX}https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
