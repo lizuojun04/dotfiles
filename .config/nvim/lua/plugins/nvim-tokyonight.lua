@@ -1,6 +1,6 @@
 local M = {
-    -- "folke/tokyonight.nvim",
-    "git@github.com:folke/tokyonight.nvim.git",
+    "folke/tokyonight.nvim",
+    -- "git@github.com:folke/tokyonight.nvim.git",
     lazy = false,
     priority = 1000,
     opts = {},

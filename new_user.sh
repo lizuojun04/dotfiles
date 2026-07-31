@@ -7,4 +7,5 @@ adduser $USER_NAME sudo
 echo "$USER_NAME ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
 BASE=/path/to/$USER_NAME
+mkdir -p $BASE
 chown -R $USER_NAME:$USER_NAME $BASE

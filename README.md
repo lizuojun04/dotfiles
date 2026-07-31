@@ -12,6 +12,8 @@ bash add_sudo_proxy.sh
 # 设置 zsh 为默认的 shell
 # 可能需要事先安装
 # sudo apt install zsh
+# 如果下载 .oh-my-zsh
+# 似乎会自动设置
 sudo chsh -s $(which zsh)
 ```
 
@@ -58,3 +60,14 @@ curl -L -O https://gh-proxy.com/https://github.com/****"
 >      - [ ] 输出安装成功的信息
 >      - [ ] `set -e`
 
+
+> [!WARNING]
+> - [x] 在运行 `install.sh` 之前需要将 `.config` `.tmux.conf` `pear-tree.zsh-theme` 移动到 `BASE`
+> - [ ] 安装 omz 会中断
+> - [x] gzip 的问题
+> - [x] z 的问题
+> - [x] 不应该在脚本的最后添加一个 rm 所有的安装包，只有在安装成功的时候才需要 rm 对应的安装包
+> - [ ] .cache .local 不懂为什么没有创建符号链接
+> - [x] 日志输出信息
+> - [x] install 区分持久化存储
+>       `BASE` 指向不存在路径就是没有持久化存储，指向持久化路径就是有

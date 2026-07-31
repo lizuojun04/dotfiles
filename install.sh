@@ -26,6 +26,7 @@ USE_MIRROR=0
 USE_PROXY=0
 GITHUB_PREFIX=""
 USER_NAME=$(whoami)
+DOT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 BASE="/path/to/$USER_NAME"
 
 print_help() {
@@ -50,6 +51,25 @@ cleanup_mirror() {
         # git config --global --unset url."https://github.com/".insteadOf
         git config --global --unset url."${GITHUB_PREFIX}https://github.com/".insteadOf
     fi
+}
+
+print_info() {
+    local str="$1"
+    local COLOR_BLUE="\033[34m"
+    local COLOR_RESET="\033[0m"
+    printf "${COLOR_BLUE}[INFO]${COLOR_RESET} %s\n" "$str"
+}
+print_success() {
+    local str="$1"
+    local COLOR_GREEN="\033[32m"
+    local COLOR_RESET="\033[0m"
+    printf "${COLOR_GREEN}[SUCCESS]${COLOR_RESET} %s\n" "$str"
+}
+print_error() {
+    local str="$1"
+    local COLOR_RED="\033[31m"
+    local COLOR_RESET="\033[0m"
+    printf "${COLOR_RED}[ERROR]${COLOR_RESET} %s\n" "$str"
 }
 
 while [ "$#" -gt 0 ]; do
@@ -87,9 +107,10 @@ main() {
     # install kitty
     # TODO desktop integration on linux
     if ! command -v kitty &> /dev/null; then
+        print_info "install kitty ---------------------------------------------------"
         curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
     else
-        echo "[SUCCESS] kitty installed"
+        print_success "kitty installed"
     fi
 
     # 防止未创建
@@ -112,20 +133,24 @@ main() {
     fi
 
     # 下载并配置 oh-my-zsh
-    # TODO 会产生 $HOME/.oh-my-zsh/ 文件夹
-    # 是否需要挂载到持久化存储
     # if ! command -v omz &> /dev/null; then
+    # TODO 安装到一半会退出
     if ! [ -d "$HOME/.oh-my-zsh" ]; then
+        print_info "install omz ---------------------------------------------------"
         sh -c "$(curl -fsSL ${GITHUB_PREFIX}https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
         ZSH="$HOME/.oh-my-zsh"
         ZSH_CUSTOM="$HOME/.oh-my-zsh/custom"
-        if [ -e "$BASE/pear-tree.zsh-theme" ]; then
-            cp "$BASE/pear-tree.zsh-theme" "$HOME/.oh-my-zsh/themes/pear-tree.zsh-theme"
+        if [ -e "$DOT_DIR/pear-tree.zsh-theme" ]; then
+            cp "$DOT_DIR/pear-tree.zsh-theme" "$HOME/.oh-my-zsh/themes/pear-tree.zsh-theme"
         else
-            echo "[ERROR] $BASE/pear-tree.zsh-theme not found"
+            print_error "$DOT_DIR/pear-tree.zsh-theme not found"
         fi
-        git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+        if ! [ -e "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
+            git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+        fi
+        if ! [ -e "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
+            git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+        fi
         cat << 'EOF' >> "$HOME/.zshrc"
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="pear-tree"
@@ -140,12 +165,12 @@ source $ZSH/oh-my-zsh.sh
 bindkey '^L' autosuggest-accept
 
 EOF
-        if [ -d "$BASE" ]; then
+        if [ -d "$BASE" ] &> /dev/null; then
             mv "$HOME/.oh-my-zsh" "$BASE"
             ln -s "$BASE/.oh-my-zsh" "$HOME/.oh-my-zsh"
         fi
     else
-        echo "[SUCCESS] omz installed"
+        print_success "omz installed"
     fi
 
     # omz 会备份覆盖原本的 .zshrc
@@ -170,11 +195,38 @@ proxy_on
 
 EOF
         fi
+        if ! command -v mihomo &> /dev/null; then
+            print_info "install mihomo ---------------------------------------------------"
+            if ! [ -e "./mihomo-linux-amd64-v1.19.20.gz" ]; then
+                curl -L -O ${GITHUB_PREFIX}https://github.com/MetaCubeX/mihomo/releases/download/v1.19.20/mihomo-linux-amd64-v1.19.20.gz
+            fi
+            if command -v gzip &> /dev/null; then
+                gzip -d mihomo-linux-amd64-v1.19.20.gz
+                chmod +x mihomo-linux-amd64-v1.19.20
+                mv mihomo-linux-amd64-v1.19.20 "$HOME/.local/bin/mihomo"
+                mkdir -p "$HOME/.config/mihomo"
+                if ! [ -e "$HOME/.config/mihomo/geoip.metadb" ]; then
+                    curl -L -O ${GITHUB_PREFIX}https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat  
+                    mv geoip.dat "$HOME/.config/mihomo/geoip.metadb"
+                fi
+                if ! [ -e "$HOME/.config/mihomo/geosite.dat" ]; then
+                    curl -L -O ${GITHUB_PREFIX}https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat
+                    mv geosite.dat "$HOME/.config/mihomo/geosite.dat"
+                fi
+            else
+                print_error "gzip not found, please install gzip first"
+            fi
+        else
+            print_success "mihomo installed"
+        fi
     fi
 
     # 下载并安装 nvim
-    if ! [ -f "$HOME/.local/bin/nvim_app/AppRun" ]; then
-        curl -L -O ${GITHUB_PREFIX}https://github.com/neovim/neovim/releases/download/v0.11.7/nvim-linux-x86_64.appimage
+    if ! [ -f "$HOME/.local/bin/nvim_app/AppRun" ] && ! command -v nvim &> /dev/null; then
+        print_info "install nvim ---------------------------------------------------"
+        if ! [ -e "./nvim-linux-x86_64.appimage" ]; then
+            curl -L -O ${GITHUB_PREFIX}https://github.com/neovim/neovim/releases/download/v0.11.7/nvim-linux-x86_64.appimage
+        fi
         chmod +x nvim-linux-x86_64.appimage
         ./nvim-linux-x86_64.appimage --appimage-extract
         mv squashfs-root "$HOME/.local/bin/nvim_app"
@@ -184,40 +236,50 @@ alias nvim='$HOME/.local/bin/nvim_app/AppRun'
 EOF
         rm -rf nvim-linux-x86_64.appimage
     else
-        echo "[SUCCESS] nvim installed"
+        print_success "nvim installed"
     fi
     
     # 下载并安装 tree-sitter
     if ! command -v tree-sitter &> /dev/null; then
-        curl -L -O ${GITHUB_PREFIX}https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x64.gz
-        if ! command -v gzip &> /dev/null; then
+        print_info "install tree-sitter ---------------------------------------------------"
+        if ! [ -e "./tree-sitter-linux-x64.gz" ]; then
+            curl -L -O ${GITHUB_PREFIX}https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x64.gz
+        fi
+        if command -v gzip &> /dev/null; then
             gzip -d tree-sitter-linux-x64.gz
             chmod +x tree-sitter-linux-x64
             mv tree-sitter-linux-x64 "$HOME/.local/bin/tree-sitter"
+            rm -rf tree-sitter-linux-x64.gz
         else
-            echo "[ERROR] gzip not found, please install gzip first"
+            print_error "gzip not found, please install gzip first"
         fi
-        rm -rf tree-sitter-linux-x64.gz
     else
-        echo "[SUCCESS] tree-sitter installed"
+        print_success "tree-sitter installed"
     fi
 
     if ! command -v utftex &> /dev/null; then
-        # sudo apt install libtool
-        if git clone https://github.com/bartp5/libtexprintf.git; then
-            cd libtexprintf &&
-            ./autogen.sh &&
-            ./configure --prefix="$HOME/.local" &&
-            make &&
-            make install
-
-            cd ..
-            rm -rf libtexprintf
+        print_info "install utftex ---------------------------------------------------"
+        # sudo apt install libtool-bin
+        if command -v libtool &> /dev/null; then
+            if ! [ -d "./libtexprintf" ] &> /dev/null; then
+                git clone https://github.com/bartp5/libtexprintf.git
+            fi
+            if (
+                cd libtexprintf &&
+                ./autogen.sh &&
+                ./configure --prefix="$HOME/.local" &&
+                make &&
+                make install
+            ) &> /dev/null; then
+                rm -rf libtexprintf
+            else
+                print_error "utftex install failed"
+            fi
         else
-            echo "[ERROR] libtexprintf clone failed"
+            print_error "libtool not installed, use sudo apt install libtool-bin"
         fi
     else
-        echo "[SUCCESS] utftex installed"
+        print_success "utftex installed"
     fi
 
     # 下载安装 imagemagick，mdmath.nvim 插件
@@ -242,6 +304,7 @@ EOF
     export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
     [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
     if ! command -v nvm &> /dev/null; then
+        print_info "install nvm ---------------------------------------------------"
         curl -o- ${GITHUB_PREFIX}https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | bash
         cat << 'EOF' >> "$HOME/.zshrc"
 # nvm
@@ -251,19 +314,31 @@ export NVM_DIR="$HOME/.nvm"
 
 EOF
         [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+        if [ -d "$BASE" ] &> /dev/null; then
+            mv "$HOME/.nvm" "$BASE"
+            ln -s "$BASE/.nvm" "$HOME/.nvm"
+        fi
     else
-        echo "[SUCCESS] nvm installed"
+        print_success "nvm installed"
     fi
 
     if ! nvm ls 24 | grep -q 'v24' &> /dev/null; then
+        print_info "install node ---------------------------------------------------"
         nvm install 24
+        if [ -d "$BASE" ] &> /dev/null; then
+            mv "$HOME/.nvm" "$BASE"
+            ln -s "$BASE/.nvm" "$HOME/.nvm"
+        fi
     else
-        echo "[SUCCESS] node 24 installed"
+        print_success "node 24 installed"
     fi
 
     # 下载并安装 fzf
     if ! command -v fzf &> /dev/null; then
-        curl -O -L ${GITHUB_PREFIX}https://github.com/junegunn/fzf/releases/download/v0.67.0/fzf-0.67.0-linux_amd64.tar.gz
+        print_info "install fzf ---------------------------------------------------"
+        if ! [ -e "./fzf-0.67.0-linux_amd64.tar.gz" ]; then
+            curl -O -L ${GITHUB_PREFIX}https://github.com/junegunn/fzf/releases/download/v0.67.0/fzf-0.67.0-linux_amd64.tar.gz
+        fi
         tar -xzf fzf-0.67.0-linux_amd64.tar.gz
         chmod +x fzf
         mv fzf "$HOME/.local/bin/fzf"
@@ -275,13 +350,16 @@ source <(fzf --zsh)
 EOF
         rm -rf fzf-0.67.0-linux_amd64.tar.gz
     else
-        echo "[SUCCESS] fzf installed"
+        print_success "fzf installed"
     fi
 
     # 下载并安装 ripgrep
     # bash 自动补全需要别的配置
     if ! command -v rg &> /dev/null; then
-        curl -L -O ${GITHUB_PREFIX}https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz
+        print_info "install ripgrep ---------------------------------------------------"
+        if ! [ -e "./ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz" ]; then
+            curl -L -O ${GITHUB_PREFIX}https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz
+        fi
         tar -xzf ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz
         chmod +x ./ripgrep-15.1.0-x86_64-unknown-linux-musl/rg
         dir="$HOME/.zsh-complete"
@@ -299,11 +377,12 @@ EOF
         rm -rf ripgrep-15.1.0-x86_64-unknown-linux-musl
         rm -rf ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz
     else
-        echo "[SUCCESS] ripgrep installed"
+        print_success "ripgrep installed"
     fi
 
     # 下载并安装 zoxide
     if ! command -v zoxide &> /dev/null; then
+        print_info "install zoxide ---------------------------------------------------"
         curl -sSfL ${GITHUB_PREFIX}https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
         cat << 'EOF' >> "$HOME/.zshrc"
 # zoxide
@@ -312,7 +391,7 @@ alias cd='z'
 
 EOF
     else
-        echo "[SUCCESS] zoxide installed"
+        print_success "zoxide installed"
     fi
 
     # 下载并安装 opencode
@@ -320,6 +399,7 @@ EOF
     # 是否需要挂载到持久化存储
     # 还有 opencode 的配置文件
     if ! command -v opencode &> /dev/null; then
+        print_info "install opencode ---------------------------------------------------"
         curl -fsSL https://opencode.ai/install | bash
         cat << 'EOF' >> "$HOME/.zshrc"
 # opencode
@@ -327,27 +407,37 @@ OPENCODE_ENABLE_EXA=1
 export PATH=$HOME/.opencode/bin:$PATH
 
 EOF
+        if [ -d "$BASE" ] &> /dev/null; then
+            mv "$HOME/.opencode" "$BASE"
+            ln -s "$BASE/.opencode" "$HOME/.opencode"
+        fi
     else
-        echo "[SUCCESS] opencode installed"
+        print_success "opencode installed"
     fi
 
     # 下载并安装 bat
     if ! command -v bat &> /dev/null; then
-        curl -L -O ${GITHUB_PREFIX}https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz
+        print_info "install bat ---------------------------------------------------"
+        if ! [ -e "./bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz" ]; then
+            curl -L -O ${GITHUB_PREFIX}https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz
+        fi
         tar -xf bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz
         chmod +x bat-v0.26.1-x86_64-unknown-linux-gnu/bat
-        mv bat-v0.26.1-x86_64-unknown-linux-gnu/bat "$HOME/.local/bin/bat"
         # 建立theme 缓存
-        bat cache --build
+        ./bat-v0.26.1-x86_64-unknown-linux-gnu/bat cache --build
+        mv bat-v0.26.1-x86_64-unknown-linux-gnu/bat "$HOME/.local/bin/bat"
         rm -r bat-v0.26.1-x86_64-unknown-linux-gnu
         rm -rf bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz
     else
-        echo "[SUCCESS] bat installed"
+        print_success "bat installed"
     fi
 
     # 下载并安装 lazygit
     if ! command -v lazygit &> /dev/null; then
-        curl -L -O ${GITHUB_PREFIX}https://github.com/jesseduffield/lazygit/releases/download/v0.59.0/lazygit_0.59.0_linux_x86_64.tar.gz
+        print_info "install lazygit ---------------------------------------------------"
+        if ! [ -e "./lazygit_0.59.0_linux_x86_64.tar.gz" ]; then
+            curl -L -O ${GITHUB_PREFIX}https://github.com/jesseduffield/lazygit/releases/download/v0.59.0/lazygit_0.59.0_linux_x86_64.tar.gz
+        fi
         mkdir lazygit
         tar -xf lazygit_0.59.0_linux_x86_64.tar.gz -C lazygit
         chmod +x lazygit/lazygit
@@ -359,7 +449,7 @@ EOF
         rm -r lazygit
         rm -rf lazygit_0.59.0_linux_x86_64.tar.gz
     else
-        echo "[SUCCESS] lazygit installed"
+        print_success "lazygit installed"
     fi
 
     # TODO install font
@@ -372,11 +462,9 @@ EOF
     #     sudo fc-cache -f -v
     # done
 
-    rm -f -- *.tar.gz
-    rm -f -- *.gz
-
     cleanup_mirror
 }
 
 main "$@"
+
 
