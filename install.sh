@@ -369,9 +369,13 @@ EOF
             if ! grep -q 'fpath=($HOME/.zsh-complete $fpath)' "$HOME/.zshrc" &> /dev/null; then
                 echo 'fpath=($HOME/.zsh-complete $fpath)' >> "$HOME/.zshrc"
             fi
-            if ! grep -q 'export RIPGREP_CONFIG_PATH=$HOME/.config/ripgrep.conf' "$HOME/.zshrc" &> /dev/null; then
-                echo 'export RIPGREP_CONFIG_PATH=$HOME/.config/ripgrep.conf' >> "$HOME/.zshrc"
+            if ! grep -q 'export RIPGREP_CONFIG_PATH=$HOME/.config/.ripgreprc' "$HOME/.zshrc" &> /dev/null; then
+                echo 'export RIPGREP_CONFIG_PATH=$HOME/.config/.ripgreprc' >> "$HOME/.zshrc"
             fi
+        fi
+        if [ -d "$BASE" ] &> /dev/null; then
+            mv "$HOME/.zsh-complete" "$BASE"
+            ln -s "$BASE/.zsh-complete" "$HOME/.zsh-complete"
         fi
         mv ripgrep-15.1.0-x86_64-unknown-linux-musl/rg "$HOME/.local/bin/rg"
         rm -rf ripgrep-15.1.0-x86_64-unknown-linux-musl
@@ -450,6 +454,41 @@ EOF
         rm -rf lazygit_0.59.0_linux_x86_64.tar.gz
     else
         print_success "lazygit installed"
+    fi
+
+    if ! command -v yazi &> /dev/null; then
+        print_info "install yazi ---------------------------------------------------"
+        if ! [ -e "./yazi-x86_64-unknown-linux-musl.zip" ]; then
+            curl -L -O ${GITHUB_PREFIX}https://github.com/sxyazi/yazi/releases/download/v26.1.4/yazi-x86_64-unknown-linux-musl.zip
+        fi
+        unzip yazi-x86_64-unknown-linux-musl.zip
+        chmod +x yazi-x86_64-unknown-linux-musl/yazi
+        chmod +x yazi-x86_64-unknown-linux-musl/ya
+        mv yazi-x86_64-unknown-linux-musl/yazi "$HOME/.local/bin/yazi"
+        mv yazi-x86_64-unknown-linux-musl/ya "$HOME/.local/bin/ya"
+        if ! [ -e "$HOME/.config/yazi/flavors/modus-vivendi.yazi/" ]; then
+            git clone https://github.com/azzamsa/modus-vivendi.yazi.git "$HOME/.config/yazi/flavors/modus-vivendi.yazi"
+        fi
+        if ! [ -e "$HOME/.config/yazi/flavors/tokyo-night.yazi/" ]; then
+            git clone https://github.com/BennyOe/tokyo-night.yazi.git "$HOME/.config/yazi/flavors/tokyo-night.yazi"
+        fi
+        if ! grep -q 'function y()' "$HOME/.zshrc" &> /dev/null; then
+            cat << 'EOF' >> "$HOME/.zshrc"
+# yazi
+function y() {
+	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+	command yazi "$@" --cwd-file="$tmp"
+	IFS= read -r -d '' cwd < "$tmp"
+	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
+	rm -f -- "$tmp"
+}
+
+EOF
+        fi
+        rm -rf yazi-x86_64-unknown-linux-musl.zip
+        rm -rf yazi-x86_64-unknown-linux-musl
+    else
+        print_success "yazi installed"
     fi
 
     # TODO install font
