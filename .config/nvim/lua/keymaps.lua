@@ -1,5 +1,7 @@
 vim.g.mapleader = ' '
 
+vim.keymap.set('n', '<leader>s', '<cmd>w<CR>', { desc = "Save File" })
+vim.keymap.set('n', '<leader>S', '<cmd>wa<CR>', { desc = "Save All Files" })
 vim.keymap.set('i', 'jk', '<Esc>')
 vim.keymap.set('n', '<leader>j', '<cmd>BufferLineCycleNext<CR>')
 vim.keymap.set('n', '<leader>k', '<cmd>BufferLineCyclePrev<CR>')

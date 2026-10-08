@@ -232,6 +232,7 @@ EOF
         mv squashfs-root "$HOME/.local/bin/nvim_app"
         cat << 'EOF' >> "$HOME/.zshrc"
 alias nvim='$HOME/.local/bin/nvim_app/AppRun'
+export EDITOR="$HOME/.local/bin/nvim_app/AppRun"
 
 EOF
         rm -rf nvim-linux-x86_64.appimage
@@ -376,6 +377,15 @@ EOF
         if [ -d "$BASE" ] &> /dev/null; then
             mv "$HOME/.zsh-complete" "$BASE"
             ln -s "$BASE/.zsh-complete" "$HOME/.zsh-complete"
+        fi
+        if ! grep -q 'function rg()' "$HOME/.zshrc" &> /dev/null; then
+            cat << 'EOF' >> "$HOME/.zshrc"
+#rg
+function rg() {
+    command rg "$@" --context-separator="$(printf "%.0s─" $(seq 1 ${COLUMNS:-20}))" 
+}
+
+EOF
         fi
         mv ripgrep-15.1.0-x86_64-unknown-linux-musl/rg "$HOME/.local/bin/rg"
         rm -rf ripgrep-15.1.0-x86_64-unknown-linux-musl

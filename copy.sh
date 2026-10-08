@@ -24,10 +24,10 @@ cp -r ~/.config/lazygit ./.config/
 echo ripgrep
 cp ~/.config/.ripgreprc ./.config/
 
-echo .bashrc
-cp ~/.bashrc .
-echo .zshrc
-cp ~/.zshrc  .
+# echo .bashrc
+# cp ~/.bashrc .
+# echo .zshrc
+# cp ~/.zshrc  .
 echo pear-tree.zsh-theme
 cp ~/.oh-my-zsh/themes/pear-tree.zsh-theme .
 echo .tmux.conf

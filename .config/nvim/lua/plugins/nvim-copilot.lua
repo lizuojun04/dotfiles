@@ -4,6 +4,7 @@ return {
     event = "InsertEnter",
     config = function()
         require("copilot").setup({
+            copilot_node_command = vim.fn.expand("$HOME") .. "/.nvm/versions/node/v24.13.0/bin/node",
             suggestion = {
                 auto_trigger = true,
                 debounce = 100,

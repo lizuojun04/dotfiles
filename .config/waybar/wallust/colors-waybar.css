@@ -1,24 +1,24 @@
 /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  
  /* wallust template - colors-waybar */
 
- @define-color foreground #D3CCD0;
- @define-color background #131317;
- @define-color background-alt rgba(19,19,23,0.25);
- @define-color cursor #716F7A;
+ @define-color foreground #D4D8DA;
+ @define-color background #141518;
+ @define-color background-alt rgba(20,21,24,0.25);
+ @define-color cursor #757B82;
  
- @define-color color0 #3B3B3F;
- @define-color color1 #0C0D1C;
- @define-color color2 #0C0D1C;
- @define-color color3 #111220;
- @define-color color4 #3A1F26;
- @define-color color5 #463C47;
- @define-color color6 #61515A;
- @define-color color7 #B8ADB3;
- @define-color color8 #80797D;
- @define-color color9 #101225;
- @define-color color10 #101225;
- @define-color color11 #17182A;
- @define-color color12 #4D2933;
- @define-color color13 #5E505E;
- @define-color color14 #816C78;
- @define-color color15 #B8ADB3; 
+ @define-color color0 #3B3C3F;
+ @define-color color1 #0B1019;
+ @define-color color2 #11161F;
+ @define-color color3 #3A150E;
+ @define-color color4 #3C444A;
+ @define-color color5 #626D70;
+ @define-color color6 #626D70;
+ @define-color color7 #B9C0C2;
+ @define-color color8 #818687;
+ @define-color color9 #0F1522;
+ @define-color color10 #161D29;
+ @define-color color11 #4E1C13;
+ @define-color color12 #505B63;
+ @define-color color13 #839195;
+ @define-color color14 #839195;
+ @define-color color15 #B9C0C2; 

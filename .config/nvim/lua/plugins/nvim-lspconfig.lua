@@ -1,15 +1,3 @@
-local function get_python_path()
-    local venv_path = vim.fn.findfile('pyvenv.cfg', '.;')
-    if venv_path ~= '' then
-        return vim.fn.fnamemodify(venv_path, ':h') .. '/bin/python'
-    end
-    local conda_env = os.getenv('CONDA_DEFAULT_ENV')
-    if conda_env then
-        return os.getenv('CONDA_PREFIX') .. '/bin/python'
-    end
-    return vim.fn.exepath('python3') or vim.fn.exepath('python')
-end
-
 return {
 	"neovim/nvim-lspconfig",
     -- event = "InsertEnter",

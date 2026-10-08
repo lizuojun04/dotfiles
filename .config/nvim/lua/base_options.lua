@@ -13,6 +13,7 @@ opt.termguicolors = true      -- 启用 24 位真彩色
 -- opt.mouse = "a"               -- 在所有模式下启用鼠标
 opt.signcolumn = "yes"        -- 总是显示符号列（用于LSP/Git提示）
 opt.cmdheight = 1             -- 命令栏高度
+opt.winborder = "rounded"
 
 -- 搜索设置
 opt.ignorecase = true         -- 搜索时忽略大小写

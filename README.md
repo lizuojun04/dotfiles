@@ -59,6 +59,7 @@ curl -L -O https://gh-proxy.com/https://github.com/****"
 >      - [ ] 不安装多余的软件
 >      - [ ] 输出安装成功的信息
 >      - [ ] `set -e`
+>      - [ ] ubuntu20 将 tree-sitter 版本修改为 v0.20.8
 
 
 > [!WARNING]
@@ -71,3 +72,10 @@ curl -L -O https://gh-proxy.com/https://github.com/****"
 > - [x] 日志输出信息
 > - [x] install 区分持久化存储
 >       `BASE` 指向不存在路径就是没有持久化存储，指向持久化路径就是有
+> - [ ] opencode 会多次安装
+> - [ ] codex 安装
+
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+sudo apt install bubblewrap
+```
