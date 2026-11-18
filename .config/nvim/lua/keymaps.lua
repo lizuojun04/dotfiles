@@ -27,6 +27,12 @@ vim.keymap.set('n', '<leader>l', '<cmd>nohlsearch<CR>',
         desc = "no hl search"
     }
 )
+vim.keymap.set('n', '<leader><space>', '<cmd>set wrap!<CR>',
+    {
+        silent = true,
+        desc = "toggle wrap"
+    }
+)
 
 -- for safe_buffer_delete
 local function is_file_buffer(bufnr)

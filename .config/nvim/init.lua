@@ -30,5 +30,6 @@ spec("nvim-comment")
 spec("nvim-gitsigns")
 spec("nvim-highlight-colors")
 spec("nvim-ansi")
+spec("vim-easy-align")
 
 require("plugins.lazy")

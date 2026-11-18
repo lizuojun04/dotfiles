@@ -134,10 +134,9 @@ main() {
 
     # 下载并配置 oh-my-zsh
     # if ! command -v omz &> /dev/null; then
-    # TODO 安装到一半会退出
     if ! [ -d "$HOME/.oh-my-zsh" ]; then
         print_info "install omz ---------------------------------------------------"
-        sh -c "$(curl -fsSL ${GITHUB_PREFIX}https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+        sh -c "$(curl -fsSL ${GITHUB_PREFIX}https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
         ZSH="$HOME/.oh-my-zsh"
         ZSH_CUSTOM="$HOME/.oh-my-zsh/custom"
         if [ -e "$DOT_DIR/pear-tree.zsh-theme" ]; then
@@ -301,7 +300,6 @@ EOF
 
     # 下载并安装 nvm npm
     # 各种语言服务器以及 opencode 的安装都需要 npm
-    # TODO 会有 .nvm 文件夹，是否需要移动到 BASE
     export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
     [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
     if ! command -v nvm &> /dev/null; then
@@ -412,21 +410,32 @@ EOF
     # TODO 文件将被安装到 $HOME/.opencode 目录下
     # 是否需要挂载到持久化存储
     # 还有 opencode 的配置文件
-    if ! command -v opencode &> /dev/null; then
-        print_info "install opencode ---------------------------------------------------"
+#     if ! command -v opencode &> /dev/null; then
+#         print_info "install opencode ---------------------------------------------------"
+#         curl -fsSL https://opencode.ai/install | bash
+#         cat << 'EOF' >> "$HOME/.zshrc"
+# # opencode
+# OPENCODE_ENABLE_EXA=1
+# export PATH=$HOME/.opencode/bin:$PATH
+#
+# EOF
+#         if [ -d "$BASE" ] &> /dev/null; then
+#             mv "$HOME/.opencode" "$BASE"
+#             ln -s "$BASE/.opencode" "$HOME/.opencode"
+#         fi
+#     else
+#         print_success "opencode installed"
+#     fi
+    if ! command -v codex &> /dev/null; then
+        print_info "install codex ---------------------------------------------------"
         curl -fsSL https://opencode.ai/install | bash
-        cat << 'EOF' >> "$HOME/.zshrc"
-# opencode
-OPENCODE_ENABLE_EXA=1
-export PATH=$HOME/.opencode/bin:$PATH
-
-EOF
+        curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_RELEASE=0.159.3 CODEX_NON_INTERACTIVE=1 sh
         if [ -d "$BASE" ] &> /dev/null; then
-            mv "$HOME/.opencode" "$BASE"
-            ln -s "$BASE/.opencode" "$HOME/.opencode"
+            mv "$HOME/.codex" "$BASE"
+            ln -s "$BASE/.codex" "$HOME/.codex"
         fi
     else
-        print_success "opencode installed"
+        print_success "codex installed"
     fi
 
     # 下载并安装 bat
@@ -501,6 +510,19 @@ EOF
         print_success "yazi installed"
     fi
 
+    # timg 用来看图片和看视频
+    # 1.5.2 适用于 ubuntu24
+    # 在 ubuntu22 中没有直接的 deb 包，也不可以直接解压，无法运行
+    # 需要从 github 里面下载，然后手动编译安装
+    if ! [ -f "$HOME/.local/bin/timg_app/usr/bin/timg" ] && ! command -v timg &> /dev/null; then
+        print_info "install timg ---------------------------------------------------"
+        if ! [ -e "timg_1.5.2-1build2_amd64.deb" ]; then
+            apt download timg=1.5.2-1build2
+        fi
+        mkdir -p timg_app
+        dpkg-deb -x timg_1.5.2-1build2_amd64.deb timg_app
+        mv timg_app/usr/bin/timg "$HOME/.local/bin/timg"
+    fi
     # TODO install font
     # 这个应该不是在服务器上安装，而是在自己的电脑上安装
     # 1. download JetBrainsMono Nerd AND FantasqueSansM Nerd Font 
@@ -515,5 +537,4 @@ EOF
 }
 
 main "$@"
-
 

@@ -20,6 +20,10 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 
         vim.api.nvim_set_hl(0, 'String', { fg = '#20c080'})
 
+        vim.api.nvim_set_hl(0, "FloatBorder", {
+            fg = "#27a1b9", -- 边框颜色
+            bg = "NONE",    -- 背景透明
+        })
         -- vim.api.nvim_set_hl(0, '@markup.heading.3.markdown', { fg = '#2ad0e0', bg = '#0a2030'})
         -- vim.api.nvim_set_hl(0, 'RenderMarkdownH3Bg', { bg = '#0a2030'})
 

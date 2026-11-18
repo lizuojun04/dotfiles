@@ -11,3 +11,18 @@ max_height = 1500
 image_filter = "catmull-rom"
 image_quality = 80
 
+# used for remote
+# [opener]
+# timg_video = [
+#     { run = 'TIMG_ALLOW_FRAME_SKIP=1 timg -p kitty %s1', block = true, desc = "Play video", for = "unix" },
+# ]
+# timg_image = [
+#     { run = 'timg -p kitty -C --upscale=i %s; printf "\nPress Enter to return to Yazi..."; read -r reply', block = true, desc = "View in terminal", for = "unix" },
+# ]
+#
+# [open]
+# prepend_rules = [
+#     { mime = "video/*", use = "timg_video" },
+#     { mime = "image/*", use = "timg_image" },
+# ]
+

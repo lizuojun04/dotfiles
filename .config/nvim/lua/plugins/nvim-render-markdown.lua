@@ -6,6 +6,14 @@ return {
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
     opts = {
+        anti_conceal = {
+            enabled = false,
+        },
+        win_options = {
+            concealcursor = {
+                rendered = "nc",
+            },
+        },
         latex = {
             enabled = false, -- 可按照自己需求来确认是否开启
             render_modes = true,
@@ -23,7 +31,31 @@ return {
             icons = {
                 '', '', '', '󱓜'
             }
-        }
+        },
+        pipe_table = {
+            enabled = true,
+            render_modes = false,
+            preset = 'round',
+            cell = 'padded',
+            wrap = true,
+            cell_offset = function()
+                return 0
+            end,
+            padding = 1,
+            min_width = 0,
+            -- border = {
+            --     '┏', '┳', '┓',
+            --     '┣', '╋', '┫',
+            --     '┗', '┻', '┛',
+            --     '┃', '━',
+            -- },
+            border_enabled = true,
+            border_virtual = false,
+            alignment_indicator = '━',
+            head = 'RenderMarkdownTableHead',
+            row = 'RenderMarkdownTableRow',
+            style = 'full',
+        },
     },
 }
 
