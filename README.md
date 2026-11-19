@@ -1,3 +1,20 @@
+安装入口已拆分为 `install.sh` + `scripts/install/`，完整说明见 [安装说明](docs/install.md)。
+
+```sh
+# 远程服务器：有 sudo / 无 sudo
+bash install.sh --profile server --sudo
+bash install.sh --profile server --no-sudo
+
+# 本地 Ubuntu 24.04：公共工具 + Hyprland 源码编译 + satty 二进制
+bash install.sh --profile desktop --sudo
+
+# 只查看计划
+bash install.sh --profile desktop --sudo --dry-run
+```
+
+`bash install.sh` 默认采用 `server --no-sudo`。需要持久化时显式传入 `--base /已有目录`。
+安装器不会自动启动 zsh/Codex，也不会自动切换登录 shell。以下为原有初始化流程。
+
 安装流程
 ```sh
 # 创建用户，在持久化存储创建个人文件夹
@@ -12,8 +29,7 @@ bash add_sudo_proxy.sh
 # 设置 zsh 为默认的 shell
 # 可能需要事先安装
 # sudo apt install zsh
-# 如果下载 .oh-my-zsh
-# 似乎会自动设置
+# 当前安装器不会自动修改默认 shell
 sudo chsh -s $(which zsh)
 ```
 
@@ -56,24 +72,24 @@ curl -L -O https://gh-proxy.com/https://github.com/****"
 >      - [x] 支持不安装东西，但是能够修改 `.bash` 和 `.zsh`
 >      - [x] 代理的问题
 >      - [x] 镜像
->      - [ ] 不安装多余的软件
->      - [ ] 输出安装成功的信息
->      - [ ] `set -e`
+>      - [x] 按 server/desktop 选择软件
+>      - [x] 输出安装汇总信息
+>      - [x] 单项安装使用 `set -e`，失败后继续并汇总
 >      - [ ] ubuntu20 将 tree-sitter 版本修改为 v0.20.8
 
 
 > [!WARNING]
 > - [x] 在运行 `install.sh` 之前需要将 `.config` `.tmux.conf` `pear-tree.zsh-theme` 移动到 `BASE`
-> - [ ] 安装 omz 会中断
+> - [x] 安装 omz 不再自动启动 zsh
 > - [x] gzip 的问题
 > - [x] z 的问题
 > - [x] 不应该在脚本的最后添加一个 rm 所有的安装包，只有在安装成功的时候才需要 rm 对应的安装包
 > - [ ] .cache .local 不懂为什么没有创建符号链接
 > - [x] 日志输出信息
 > - [x] install 区分持久化存储
->       `BASE` 指向不存在路径就是没有持久化存储，指向持久化路径就是有
-> - [ ] opencode 会多次安装
-> - [ ] codex 安装
+>       默认不启用持久化，使用 `--base` 指定已有可写目录
+> - [x] opencode 和 codex 分别检测、安装
+> - [x] codex 非交互安装
 
 ```bash
 curl -fsSL https://chatgpt.com/codex/install.sh | sh

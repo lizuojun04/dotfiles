@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# 仅在临时目录验证控制流程；不安装应用、不改用户配置。
+set -e -o pipefail
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+test_dir="$(mktemp -d /tmp/dotfiles-installer-tests.XXXXXXXX)"
+trap 'rm -r -- "$test_dir"' EXIT
+fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+
+# 即使传入 --sudo，dry-run 也不得调用提权或执行安装。
+sudo() { fail "测试不应调用 sudo"; }
+export -f sudo fail
+bash "$repo/install.sh" --profile server --sudo --dry-run > "$test_dir/server"
+bash "$repo/install.sh" --profile server --no-sudo --dry-run > "$test_dir/no-sudo"
+bash "$repo/install.sh" --profile desktop --sudo --dry-run > "$test_dir/desktop"
+grep -q 'Hyprland satty' "$test_dir/desktop"
+if grep -q '桌面额外' "$test_dir/server"; then fail "server 包含桌面应用"; fi
+for args in '--unknown' '--profile' '--profile bad' '--profile desktop --no-sudo' '--base /nonexistent-dotfiles-path'; do
+    read -ra argv <<< "$args"
+    if bash "$repo/install.sh" "${argv[@]}" --dry-run > /dev/null 2>&1; then
+        fail "非法参数没有失败：$args"
+    fi
+done
+
+# source 入口只加载函数，不执行安装。
+source "$repo/install.sh"
+WORK_DIR="$test_dir/work"
+mkdir -p "$WORK_DIR"
+succeed() { touch "$WORK_DIR/success"; }
+stop_on_failure() { false; touch "$WORK_DIR/should-not-exist"; }
+skip_missing() { require_tools dotfiles-test-nonexistent-command; }
+set +e
+run_step good succeed
+run_step bad stop_on_failure
+run_step missing skip_missing
+run_step after succeed
+set -e
+[ "${#SUCCEEDED[@]}" -eq 2 ] || fail "失败后未继续执行"
+[ "${FAILED[*]}" = bad ] || fail "失败项未记录"
+[ "${SKIPPED[*]}" = missing ] || fail "依赖缺失未跳过"
+[ ! -e "$WORK_DIR/should-not-exist" ] || fail "失败步骤继续执行了后续语句"
+
+# --no-sudo 分支只检查依赖，不能调用系统包管理器。
+PRIVILEGE=none
+install_packages() { fail "--no-sudo 调用了系统包安装"; }
+set +e
+run_step system-check install_system_tools
+set -e
+
+# 持久化重复运行应保持原 symlink；目标冲突不得覆盖已有数据。
+BASE="$test_dir/base"
+mkdir -p "$BASE" "$test_dir/source-one"
+touch "$test_dir/source-one/data"
+persist_directory "$test_dir/source-one"
+[ -L "$test_dir/source-one" ] && [ -e "$BASE/source-one/data" ] || fail "持久化失败"
+persist_directory "$test_dir/source-one"
+mkdir -p "$test_dir/source-two" "$BASE/source-two"
+touch "$BASE/source-two/keep"
+if persist_directory "$test_dir/source-two"; then fail "覆盖了冲突目录"; fi
+[ -f "$BASE/source-two/keep" ] && [ -d "$test_dir/source-two" ] || fail "冲突数据丢失"
+
+# 镜像仅修改当前子进程配置，不写全局 git 配置。
+(
+    USE_MIRROR=1 USE_PROXY=1 GIT_CONFIG_COUNT=1
+    export GIT_CONFIG_KEY_0=test.preserved GIT_CONFIG_VALUE_0=yes
+    setup_network
+    [ "$GIT_CONFIG_COUNT" -eq 2 ] || fail "未保留已有进程 git 配置"
+    [ "$GIT_CONFIG_VALUE_0" = yes ] || fail "已有进程 git 配置被覆盖"
+    [ "$GIT_CONFIG_VALUE_1" = https://github.com/ ] || fail "镜像未设置"
+    [ "$http_proxy" = http://127.0.0.1:7890 ] || fail "代理未设置"
+)
+
+# sudo 的 apt 调用显式携带代理选项，不依赖 sudo 是否保留环境变量。
+(
+    USE_PROXY=1
+    SUDO=()
+    apt-get() { printf '%s\n' "$@"; }
+    output="$(apt_command update)"
+    [[ "$output" == *'Acquire::http::Proxy=http://127.0.0.1:7890'* ]] || fail "apt HTTP 代理丢失"
+    [[ "$output" == *'Acquire::https::Proxy=http://127.0.0.1:7890'* ]] || fail "apt HTTPS 代理丢失"
+)
+
+# 启动包装器应选择独立前缀下的工具，并原样传递参数。
+prefix="$test_dir/prefix"
+mkdir -p "$prefix/bin" "$test_dir/bin"
+install -m755 "$repo/scripts/install/hyprland-launcher.sh" "$prefix/launcher"
+ln -s "$(type -P printf)" "$prefix/bin/hyprctl"
+ln -s "$prefix/launcher" "$test_dir/bin/hyprctl"
+result="$("$test_dir/bin/hyprctl" '%s' 'argument with spaces')"
+[ "$result" = 'argument with spaces' ] || fail "启动包装器参数传递失败"
+printf 'PASS: 参数、权限分支、失败处理、持久化、镜像/代理和桌面启动包装器\n'
