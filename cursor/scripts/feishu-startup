@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+unset LD_LIBRARY_PATH
+config="$HOME/.config/hypr/cursor.conf"
+export XCURSOR_THEME="$(sed -n 's/^env = XCURSOR_THEME,//p' "$config" | tail -1)"
+export XCURSOR_SIZE="$(sed -n 's/^env = XCURSOR_SIZE,//p' "$config" | tail -1)"
+export XCURSOR_PATH="$HOME/.local/share/icons:$HOME/.icons:/usr/share/icons:/usr/share/pixmaps"
+exec /usr/bin/bytedance-feishu-stable "$@"

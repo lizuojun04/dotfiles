@@ -91,7 +91,7 @@ print_plan() {
     if [ "$PROFILE" = desktop ]; then
         print_info "桌面额外应用：Hyprland satty"
         print_info "Hyprland：$HYPRLAND_REF 官方源码编译（已安装则跳过）"
-        print_info "Hyprland 编译依赖：GCC 15.2 源码构建、独立 venv 中的 CMake/Meson、Wayland、libinput、Hypr 配套库"
+        print_info "Hyprland 编译依赖：GCC 15.2 源码构建、独立 venv 中的 CMake/Meson、Wayland、libinput、libxkbcommon、xcb-util-errors、Hypr 配套库"
         print_info "satty：$SATTY_VERSION 官方 release 二进制（已安装则跳过）"
     fi
 }

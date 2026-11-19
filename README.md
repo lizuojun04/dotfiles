@@ -95,3 +95,10 @@ curl -L -O https://gh-proxy.com/https://github.com/****"
 curl -fsSL https://chatgpt.com/codex/install.sh | sh
 sudo apt install bubblewrap
 ```
+
+install font
+```bash
+mkdir -p ~/.local/share/fonts
+cp /path/to/fonts/*.ttf /path/to/fonts/*.otf ~/.local/share/fonts/ 2>/dev/null || true
+fc-cache -f -v
+```

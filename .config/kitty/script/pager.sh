@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -eu
 
+# Kitty launched by a display manager does not read the shell's PATH setup.
+export PATH="$HOME/.local/bin:$PATH"
+
 if [ "$#" -eq 3 ]; then
     INPUT_LINE_NUMBER=${1:-0}
     CURSOR_LINE=${2:-1}
@@ -23,6 +26,7 @@ fi
 #     -c "autocmd TermClose * ${AUTOCMD_TERMCLOSE_CMD}" \
 #     -c 'terminal sed </dev/fd/63 -e "s/'$'\x1b'']8;;file:[^\]*[\]//g" && sleep 0.01 && printf "'$'\x1b'']2;"'
 
+# exec "$HOME/.local/bin/nvim_app/AppRun" 63<&0 0</dev/null \
 exec nvim 63<&0 0</dev/null \
     -u NONE \
     -c "set shell=bash scrollback=100000 termguicolors laststatus=0 clipboard+=unnamedplus" \

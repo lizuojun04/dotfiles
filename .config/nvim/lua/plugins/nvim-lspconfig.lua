@@ -34,7 +34,6 @@ return {
                 }
             }
         },
-		{ "MysticalDevil/inlay-hints.nvim", event = "LspAttach" },
 	},
 	config = function()
 		-- 快捷键的映射
@@ -63,8 +62,15 @@ return {
 			},
 		})
 
-		-- 特定语言开启inlay-hints等自定义配置
-		require("inlay-hints").setup()
+		-- LSP 支持时启用 Neovim 内置的行内提示
+		vim.api.nvim_create_autocmd("LspAttach", {
+			callback = function(args)
+				local client = vim.lsp.get_client_by_id(args.data.client_id)
+				if client and client:supports_method("textDocument/inlayHint") then
+					vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+				end
+			end,
+		})
         local capabilities = vim.lsp.protocol.make_client_capabilities()
         capabilities.offsetEncoding = { "utf-16" }
 

@@ -50,6 +50,24 @@ build_meson_source() {
     meson install -C "$directory/dotfiles-build"
 }
 
+build_xcb_errors() {
+    # Ubuntu 24.04 没有 libxcb-errors-dev；保留 XWayland，单独编译该依赖。
+    # 使用自带 configure 的发行包，无需重新生成 Autotools 文件。
+    curl -fL --retry 3 https://xcb.freedesktop.org/dist/xcb-util-errors-1.0.1.tar.xz \
+        -o xcb-util-errors.tar.xz
+    printf '%s  xcb-util-errors.tar.xz\n' \
+        5628c87b984259ad927bacd8a42958319c36bdf4b065887803c9d820fb80f357 \
+        | sha256sum -c -
+    tar -xf xcb-util-errors.tar.xz
+    (
+        cd xcb-util-errors-1.0.1 || exit 1
+        PYTHON=python3 ./configure --prefix="$BUILD_PREFIX" --libdir="$BUILD_PREFIX/lib" \
+            --disable-static
+        make -j "${BUILD_JOBS:-2}"
+        make install
+    )
+}
+
 build_hyprland_compiler() {
     # 0.52 使用 C++26，官方要求 GCC >= 15。Ubuntu 24.04 仓库版本不足。
     if [ -x "$BUILD_PREFIX/toolchain/bin/g++" ]; then
@@ -81,14 +99,14 @@ install_hyprland() {
     install_packages python3-venv python3-pip cmake meson ninja-build pkg-config \
         libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev libzstd-dev flex bison texinfo \
         libwayland-dev wayland-protocols \
-        libxkbcommon-dev libpixman-1-dev libcairo2-dev libpango1.0-dev \
+        libxkbcommon-dev xkb-data libx11-data libpixman-1-dev libcairo2-dev libpango1.0-dev \
         libdrm-dev libinput-dev hwdata libseat-dev libdisplay-info-dev \
         libliftoff-dev libudev-dev libgbm-dev libegl-dev libgles-dev libgl-dev \
         libvulkan-dev libopengl-dev libxcb1-dev libxcb-composite0-dev libxcb-dri3-dev \
         libxcb-ewmh-dev libxcb-icccm4-dev libxcb-present-dev libxcb-render0-dev \
         libxcb-render-util0-dev libxcb-res0-dev libxcb-shm0-dev libxcb-util-dev \
         libxcb-xfixes0-dev libxcb-xinput-dev libxcb-keysyms1-dev \
-        xwayland x11proto-dev libx11-xcb-dev libx11-dev libxfixes-dev \
+        xwayland x11proto-dev xcb-proto libx11-xcb-dev libx11-dev libxfixes-dev \
         libxrender-dev libxcursor-dev libxcomposite-dev libzip-dev librsvg2-dev \
         libtomlplusplus-dev libpugixml-dev libmagic-dev libjpeg-dev libwebp-dev \
         libpng-dev libre2-dev uuid-dev libffi-dev libexpat1-dev libxml2-dev \
@@ -107,6 +125,17 @@ install_hyprland() {
     export CMAKE_PREFIX_PATH="$BUILD_PREFIX:${CMAKE_PREFIX_PATH:-}"
     export LD_LIBRARY_PATH="$BUILD_PREFIX/lib:$BUILD_PREFIX/toolchain/lib64:${LD_LIBRARY_PATH:-}"
     export LDFLAGS="-Wl,-rpath,$BUILD_PREFIX/lib -Wl,-rpath,$BUILD_PREFIX/toolchain/lib64 ${LDFLAGS:-}"
+
+    build_xcb_errors
+
+    # Hyprland 0.52 使用 1.11+ 的 V2 keymap API；Ubuntu 24.04 只有 1.6。
+    # 库放在独立前缀，但键盘布局和 Compose 数据仍使用系统文件。
+    clone_source https://github.com/xkbcommon/libxkbcommon.git xkbcommon-1.11.0 libxkbcommon
+    build_meson_source libxkbcommon \
+        -Denable-docs=false -Denable-tools=false -Denable-x11=false \
+        -Denable-wayland=false -Denable-xkbregistry=false \
+        -Dxkb-config-root=/usr/share/X11/xkb -Dxkb-config-extra-path=/etc/xkb \
+        -Dx-locale-root=/usr/share/X11/locale
 
     # Ubuntu 24.04 自带的 Wayland、协议及 libinput 版本过低。
     clone_source https://gitlab.freedesktop.org/wayland/wayland.git 1.24.0 wayland
@@ -128,7 +157,11 @@ install_hyprland() {
     clone_source https://github.com/hyprwm/hyprcursor.git 44e91d467bdad8dcf8bbd2ac7cf49972540980a5 hyprcursor
     build_cmake_source hyprcursor
     clone_source https://github.com/hyprwm/aquamarine.git a43bedcceced5c21ad36578ed823e6099af78214 aquamarine
-    build_cmake_source aquamarine
+    # FindPkgConfig may resolve these libraries from /usr/lib before the newer
+    # copies in BUILD_PREFIX, even though pkg-config found the local versions.
+    build_cmake_source aquamarine \
+        "-Dpkgcfg_lib_deps_input:FILEPATH=$BUILD_PREFIX/lib/libinput.so" \
+        "-Dpkgcfg_lib_deps_wayland-client:FILEPATH=$BUILD_PREFIX/lib/libwayland-client.so"
 
     local source_dir="$HYPRLAND_SOURCE"
     if [ -z "$source_dir" ]; then
@@ -139,7 +172,10 @@ install_hyprland() {
     cmake -S "$source_dir" -B "$PWD/hyprland-build" \
         -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
         -DCMAKE_INSTALL_PREFIX="$BUILD_PREFIX" -DCMAKE_INSTALL_LIBDIR=lib \
-        -DCMAKE_INSTALL_RPATH="$BUILD_PREFIX/lib" -DNO_UWSM=ON
+        -DCMAKE_INSTALL_RPATH="$BUILD_PREFIX/lib" -DNO_UWSM=ON \
+        "-Dpkgcfg_lib_deps_xkbcommon:FILEPATH=$BUILD_PREFIX/lib/libxkbcommon.so" \
+        "-Dpkgcfg_lib_deps_input:FILEPATH=$BUILD_PREFIX/lib/libinput.so" \
+        "-Dpkgcfg_lib_deps_wayland-server:FILEPATH=$BUILD_PREFIX/lib/libwayland-server.so"
     cmake --build "$PWD/hyprland-build" --parallel "${BUILD_JOBS:-2}"
     cmake --install "$PWD/hyprland-build"
     # 不启动图形会话；只验证动态库可以解析。

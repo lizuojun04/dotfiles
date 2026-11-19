@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+unset LD_LIBRARY_PATH
+config="$HOME/.config/hypr/cursor.conf"
+theme=$(sed -n 's/^env = XCURSOR_THEME,//p' "$config" | tail -1)
+size=$(sed -n 's/^env = XCURSOR_SIZE,//p' "$config" | tail -1)
+# Apply after Snap's command chain, which replaces XCURSOR_PATH.
+exec /usr/bin/snap run --shell firefox -c '
+    export XCURSOR_THEME="$1" XCURSOR_SIZE="$2"
+    export XCURSOR_PATH="$SNAP_USER_COMMON/.icons:$XCURSOR_PATH"
+    shift 2
+    exec "$SNAP/firefox.launcher" "$@"
+' firefox "$theme" "$size" "$@"
