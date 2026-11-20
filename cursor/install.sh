@@ -12,11 +12,11 @@ while (($#)); do
         --feishu) feishu=true; shift ;;
         --theme) selected_theme="${2:?Missing theme}"; shift 2 ;;
         --size) selected_size="${2:?Missing size}"; shift 2 ;;
-        -h|--help) echo 'Usage: bash install.sh [--theme LittleKnight|LittleKnight-Bordered|SongOfSilk] [--size 24|32|48|64|96] [--firefox] [--feishu]'; exit 0 ;;
+        -h|--help) echo 'Usage: bash install.sh [--theme LittleKnight|LittleKnight-Bordered|LittleKnight-pro-A|LittleKnight-pro-B|SongOfSilk|SongOfSilk-origin] [--size 24|32|48|64|96] [--firefox] [--feishu]'; exit 0 ;;
         *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
 done
-case "$selected_theme" in ''|LittleKnight|LittleKnight-Bordered|SongOfSilk) ;; *) echo 'Unknown theme' >&2; exit 1 ;; esac
+case "$selected_theme" in ''|LittleKnight|LittleKnight-Bordered|LittleKnight-pro-A|LittleKnight-pro-B|SongOfSilk|SongOfSilk-origin) ;; *) echo 'Unknown theme' >&2; exit 1 ;; esac
 case "$selected_size" in ''|24|32|48|64|96) ;; *) echo 'Unsupported size' >&2; exit 1 ;; esac
 backup_dir="$HOME/.local/state/cursor/backups/$(date +%Y%m%d-%H%M%S)-$$"
 backup() {
@@ -26,7 +26,7 @@ backup() {
     fi
 }
 mkdir -p "$HOME/.local/share/icons" "$HOME/.icons" "$HOME/.config/hypr/scripts" "$HOME/.local/bin"
-for theme in LittleKnight LittleKnight-Bordered SongOfSilk; do
+for theme in LittleKnight LittleKnight-Bordered LittleKnight-pro-A LittleKnight-pro-B SongOfSilk SongOfSilk-origin; do
     target="$HOME/.local/share/icons/$theme"
     backup "$target"
     if [[ -L "$target" ]]; then echo "Refusing to overwrite symlink: $target" >&2; exit 1; fi
@@ -75,7 +75,7 @@ PY
 }
 if "$firefox"; then
     mkdir -p "$HOME/snap/firefox/common/.icons"
-    for theme in LittleKnight LittleKnight-Bordered SongOfSilk; do
+    for theme in LittleKnight LittleKnight-Bordered LittleKnight-pro-A LittleKnight-pro-B SongOfSilk SongOfSilk-origin; do
         backup "$HOME/snap/firefox/common/.icons/$theme"
         cp -a "$root/themes/$theme" "$HOME/snap/firefox/common/.icons/"
     done

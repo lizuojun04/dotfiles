@@ -52,10 +52,21 @@ def convert(folder, output, name, assets):
     (theme/'index.theme').write_text(f'[Icon Theme]\nName={name}\nComment=Converted from user-provided Windows cursor artwork\nInherits=Adwaita\n')
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--theme', choices=['LittleKnight', 'LittleKnight-Bordered', 'LittleKnight-pro-A', 'LittleKnight-pro-B', 'SongOfSilk', 'SongOfSilk-origin'], help='Only rebuild this theme')
+    selected_theme = parser.parse_args().theme
     root=Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix='cursor-convert-') as tmp:
         work=Path(tmp)
-        for archive in ['hollow_knight-cursor.zip','song_of_silk-cursor.zip']:
+        for archive in ['hollow_knight-cursor.zip','song_of_silk-cursor.zip','song_of_silk_origin-cursor.zip','hollow_knight_pro-cursor.zip']:
+            if selected_theme in ('LittleKnight-pro-A', 'LittleKnight-pro-B') and archive != 'hollow_knight_pro-cursor.zip':
+                continue
+            if selected_theme == 'SongOfSilk' and archive != 'song_of_silk-cursor.zip':
+                continue
+            if selected_theme == 'SongOfSilk-origin' and archive != 'song_of_silk_origin-cursor.zip':
+                continue
+            if selected_theme in ('LittleKnight', 'LittleKnight-Bordered') and archive != 'hollow_knight-cursor.zip':
+                continue
             extracted=work/archive;extracted.mkdir()
             with zipfile.ZipFile(root/'source'/archive) as z:
                 for info in z.infolist():
@@ -67,6 +78,14 @@ if __name__ == '__main__':
                     if info.is_dir():p.mkdir(parents=True,exist_ok=True)
                     else:p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(z.read(info))
             for inf in extracted.rglob('AutoSetup.inf'):
-                name='SongOfSilk' if archive.startswith('song') else ('LittleKnight-Bordered' if '有边框' in inf.parent.name else 'LittleKnight')
+                if archive == 'hollow_knight_pro-cursor.zip':
+                    variant = 'A' if 'A版' in inf.parent.name else 'B' if 'B版' in inf.parent.name else None
+                    if variant is None:
+                        continue
+                    name = f'LittleKnight-pro-{variant}'
+                else:
+                    name=('SongOfSilk-origin' if archive == 'song_of_silk_origin-cursor.zip' else 'SongOfSilk') if archive.startswith('song') else ('LittleKnight-Bordered' if '有边框' in inf.parent.name else 'LittleKnight')
+                if selected_theme and name != selected_theme:
+                    continue
                 convert(inf.parent,root/'themes',name,work)
                 print(name,'complete')

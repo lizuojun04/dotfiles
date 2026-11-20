@@ -2,10 +2,6 @@ set nocompatible
 filetype on
 syntax enable
 
-set number
-
-set cursorline
-
 set autoindent
 set nosmartindent
 set tabstop=4
@@ -233,6 +229,7 @@ highlight! link netrwComment Comment
 
 " 显示行号、当前行和状态栏；不需要时可删除这三行
 set number
+set relativenumber
 set cursorline
 set laststatus=2
 

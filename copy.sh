@@ -15,6 +15,8 @@ echo serie
 cp -r ~/.config/serie   ./.config/
 echo waybar
 cp -r ~/.config/waybar  ./.config/
+echo swaync
+cp -r ~/.config/swaync  ./.config/
 echo yazi
 cp -r ~/.config/yazi    ./.config/
 echo bat

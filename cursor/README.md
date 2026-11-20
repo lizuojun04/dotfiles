@@ -4,20 +4,24 @@
 
 ## 内容
 
-- `themes/LittleKnight-Bordered/`：有边框、有吉欧版本。
-- `themes/LittleKnight/`：无边框、无吉欧版本。
-- `themes/SongOfSilk/`：大黄蜂版本，保留后台运行与忙碌动画。
+- `themes/LittleKnight-Bordered/`：有边框、有吉欧版本；文本选择光标使用小骑士-pro A 版动画第 2 帧。
+- `themes/LittleKnight/`：无边框、无吉欧版本；文本选择光标使用同一帧。
+- `themes/LittleKnight-pro-A/`、`themes/LittleKnight-pro-B/`：新“小骑士-pro”的 A、B 两版，保留动画。
+- `themes/SongOfSilk/`：文本选择光标替换为小骑士-pro A 版动画第 2 帧，其余保留大黄蜂原样。
+- `themes/SongOfSilk-origin/`：未替换文本选择光标的大黄蜂原版。
 - `cursor.conf`：Hyprland 光标模块，默认有边框版、64 像素。
 - `scripts/ApplyCursor.sh`：同步 Hyprland、GTK 和 XWayland 的主题与大小。
 - `scripts/firefox-startup`：Snap Firefox 启动适配。
 - `scripts/feishu-startup`：飞书启动适配。
-- `source/hollow_knight-cursor.zip`：原“小骑士.zip”。
-- `source/song_of_silk-cursor.zip`：原“大黄蜂鼠标指针.zip”。
-- `scripts/convert.py`：从以上两个原包重新生成主题；普通安装无需运行。
+- `source/hollow_knight-cursor.zip`：替换文本选择光标后的“小骑士.zip”；原文件不再保留。原包中“文本选择”与“手写笔”共用一个 CUR，此处拆分为独立文件，以保留手写笔原图案。
+- `source/hollow_knight_pro-cursor.zip`：原“小骑士-pro.zip”，保留 A、B 两版素材。
+- `source/song_of_silk-cursor.zip`：替换文本选择光标后的“大黄蜂鼠标指针.zip”。
+- `source/song_of_silk_origin-cursor.zip`：未修改的大黄蜂原始压缩包。
+- `scripts/convert.py`：从以上原包重新生成主题；普通安装无需运行。
 
-压缩包只更名，保留原内容及作者声明，Windows 安装文件不需要执行。
+原始素材和作者声明保留在压缩包内，Windows 安装文件不需要执行。替换版压缩包修改了文本选择 CUR 和相应安装配置。
 
-主题包含 15 类光标状态及常见别名，提供 24、32、48、64、96 尺寸。小骑士为静态光标；大黄蜂“后台运行”5 帧、“忙碌”6 帧，保留原顺序和约 133 毫秒的帧间隔。素材权利归原作者，保留原始压缩包用于来源追溯。
+主题包含 15 类光标状态及常见别名，提供 24、32、48、64、96 尺寸。原小骑士为静态光标；小骑士-pro 和大黄蜂保留原始动画、帧顺序及播放间隔。素材权利归原作者，保留原始压缩包用于来源追溯。
 
 ## 安装
 
@@ -34,7 +38,7 @@ bash install.sh
 bash install.sh --theme SongOfSilk --size 64 --firefox --feishu
 ```
 
-所有主题共用一个安装脚本，一次安装三套主题；`--theme` 选择默认主题，`--size` 选择大小。省略这两个参数时保留现有配置，新安装默认 LittleKnight-Bordered / 64。`--firefox`、`--feishu` 可按需选择。脚本只安装主题和适配文件，不安装浏览器或飞书。
+所有主题共用一个安装脚本，一次安装六套主题；`--theme` 选择默认主题，`--size` 选择大小。省略这两个参数时保留现有配置，新安装默认 LittleKnight-Bordered / 64。`--firefox`、`--feishu` 可按需选择。脚本只安装主题和适配文件，不安装浏览器或飞书。
 
 主题放在 `~/.local/share/icons/`，并在 `~/.icons/` 建立兼容链接。覆盖前，已有文件会备份到 `~/.local/state/cursor/backups/`。已有 `cursor.conf` 会保留，只更新命令行明确指定的主题和大小。
 
@@ -79,7 +83,7 @@ cursor {
 }
 ```
 
-主题可选：`LittleKnight`（小骑士无边框）、`LittleKnight-Bordered`（小骑士有边框）、`SongOfSilk`（大黄蜂）。大小可选 24、32、48、64、96。这里使用 Xcursor 格式，因此关闭 Hyprcursor 格式的加载。
+主题可选：`LittleKnight`（小骑士无边框）、`LittleKnight-Bordered`（小骑士有边框）、`LittleKnight-pro-A`（小骑士-pro A 版）、`LittleKnight-pro-B`（小骑士-pro B 版）、`SongOfSilk`（替换文本光标后的大黄蜂）、`SongOfSilk-origin`（大黄蜂原版）。大小可选 24、32、48、64、96。这里使用 Xcursor 格式，因此关闭 Hyprcursor 格式的加载。
 
 修改后执行：
 
@@ -98,7 +102,7 @@ hyprctl setcursor SongOfSilk 64
 
 Snap 启动链会重设 `XCURSOR_PATH`，且无法直接读取用户主题目录。`--firefox` 会：
 
-1. 将三套主题实际复制到 `~/snap/firefox/common/.icons/`，不使用指向沙箱外的链接。
+1. 将六套主题实际复制到 `~/snap/firefox/common/.icons/`，不使用指向沙箱外的链接。
 2. 安装 `~/.local/bin/firefox-startup`，在 Snap 启动链之后补上主题路径和大小。
 3. 创建当前用户的 Firefox 菜单入口，所有窗口/隐私窗口等动作均调用此脚本。
 
