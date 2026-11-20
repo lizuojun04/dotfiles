@@ -133,6 +133,7 @@ tooltip {
 #custom-swaync,
 #custom-tty,
 #custom-updater,
+#custom-volume,
 #custom-weather,
 #custom-weather.clearNight,
 #custom-weather.cloudyFoggyDay,
@@ -218,7 +219,8 @@ tooltip {
 }
 
 #clock {
-    color: #5db3ff;
+    /* color: #5db3ff; */
+    color: #2ac3de;
 }
 
 
@@ -227,14 +229,13 @@ tooltip {
     margin-right: 10px
 } 
 
-#pulseaudio.microphone,
-#pulseaudio {
+#custom-volume {
     background-color: @background-alt; /*@color12;*/
     color: #89b4fa;
     /* border: 2px solid @color13; <-- REMOVED */
 }
 
-#pulseaudio.muted {
+#custom-volume.muted {
     color: #f38ba8;
     padding-right: 20px;
 }

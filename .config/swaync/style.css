@@ -1,0 +1,32 @@
+/* swaync-client --reload-css */
+/* swaync-client --reload-config */
+/* 保留系统默认样式 */
+@import url("/etc/xdg/swaync/style.css");
+
+/* 标题字号 */
+.summary {
+  font-size: 24px;
+}
+
+/* 正文字号，以及正文与标题的间距 */
+.body {
+  font-size: 20px;
+  margin-top: 8px;
+}
+
+/* 内容距窗口边缘的距离，顺序为：上、右、下、左 */
+.notification-content {
+  padding: 16px 20px 16px 20px;
+}
+
+/* 通知弹窗背景透明度；最后一个数值越小越透明。 */
+.notification-default-action,
+.notification-action {
+  /* background: rgba(48, 48, 48, 0.50); */
+  background: rgba(48, 64, 64, 0.50);
+}
+
+.notification-default-action:hover,
+.notification-action:hover {
+  background: rgba(56, 72, 72, 0.72);
+}

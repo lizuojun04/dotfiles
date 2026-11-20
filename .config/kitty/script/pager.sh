@@ -29,13 +29,13 @@ fi
 # exec "$HOME/.local/bin/nvim_app/AppRun" 63<&0 0</dev/null \
 exec nvim 63<&0 0</dev/null \
     -u NONE \
-    -c "set shell=bash scrollback=100000 termguicolors laststatus=0 clipboard+=unnamedplus" \
-    -c "hi Normal guibg=NONE ctermbg=NONE" \
-    -c "hi Visual guibg=#004040 guifg=NONE" \
+    -c "set shell=bash scrollback=100000 termguicolors laststatus=0 cmdheight=0 noruler noshowcmd noshowmode clipboard+=unnamedplus" \
+    -c "hi Normal guibg=NONE ctermbg=NONE | hi Visual guibg=#004040 guifg=NONE" \
     -c "hi VisualNOS guibg=#004040 guifg=NONE" \
     -c "autocmd VimEnter * hi CurSearch guifg=#15161e guibg=#ff9e64" \
     -c "autocmd VimEnter * hi Search guifg=#c0caf5 guibg=#3d59a1" \
     -c "map <silent> q :qa!<CR>" \
+    -c "autocmd TextYankPost * if v:event.operator ==# 'y' | call timer_start(10, {-> execute('qa!')}) | endif" \
     -c "autocmd TermEnter * stopinsert" \
     -c "autocmd TermClose * ${AUTOCMD_TERMCLOSE_CMD}" \
     -c 'terminal sed </dev/fd/63 -e "s/'$'\x1b'']8;;file:[^\]*[\]//g" && sleep 0.01 && printf "'$'\x1b'']2;"'

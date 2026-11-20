@@ -20,9 +20,12 @@
     "hyprland/workspaces"
   ],
   "modules-right": [
-    "pulseaudio#2",
+    "bluetooth",
+    "custom/volume",
     "backlight",
     "cpu",
+    "network#wifi",
+    "network#ethernet",
     "network#speed",
     "disk",
     "memory#1",
@@ -40,8 +43,8 @@
     "on-click": "playerctl previous",
     "on-click-right": "playerctl next",
     "scroll-step": 5.0,
-    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
-    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "on-scroll-up": "python3 $HOME/.config/hypr/scripts/AdjustVolume.py up",
+    "on-scroll-down": "python3 $HOME/.config/hypr/scripts/AdjustVolume.py down",
     "smooth-scrolling-threshold": 1,
     "tooltip": true,
     "tooltip-format": "{status_icon} {dynamic}\nLeft Click: previous\nMid Click: Pause\nRight Click: Next",
@@ -66,34 +69,28 @@
     "icon-size": 24,
     "spacing": 6
   },
-  "pulseaudio#2": {
-    "format": "{icon} {volume}%",
-    "format-bluetooth": "{icon} 󰂰 {volume}%",
-    "format-muted": "󰖁",
-    "format-icons": {
-      "headphone": "",
-      "hands-free": "",
-      "headset": "",
-      "phone": "",
-      "portable": "",
-      "car": "",
-      "default": [
-        "",
-        "",
-        "󰕾",
-        ""
-      ]
-    },
-    "scroll-step": 5.0,
+  "bluetooth": {
+    "format": "",
+    "format-on": "",
+    "format-connected": "󰂱 {num_connections}",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-no-controller": "󰂲",
+    "tooltip-format": "蓝牙：{status}",
+    "tooltip-format-connected": "已连接 {num_connections} 台设备",
+    "on-click": "blueman-manager",
+    "on-click-right": "blueman-manager"
+  },
+  "custom/volume": {
+    "exec": "python3 $HOME/.config/waybar/scripts/VolumeStatus.py --watch",
+    "return-type": "json",
+    "restart-interval": 2,
+    "exec-on-event": false,
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "on-click-right": "pavucontrol -t 3",
-    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
-    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
-    "tooltip-format": "{icon} {desc} | {volume}%",
-    "smooth-scrolling-threshold": 1,
-    "ignored-sinks": [
-      "Easy Effects Sink"
-    ]
+    "on-scroll-up": "python3 $HOME/.config/hypr/scripts/AdjustVolume.py up",
+    "on-scroll-down": "python3 $HOME/.config/hypr/scripts/AdjustVolume.py down",
+    "smooth-scrolling-threshold": 1
   },
   "backlight": {
     "device": "amdgpu_bl2",
@@ -138,11 +135,43 @@
     ],
     "on-click-right": "gnome-system-monitor"
   },
+  "network#wifi": {
+    "interface": "wl*",
+    "interval": 3,
+    "format": "󰤭",
+    "format-wifi": "{icon}",
+    "format-linked": "󰤫",
+    "format-disconnected": "󰤭",
+    "format-disabled": "󰤭",
+    "format-icons": [
+      "󰤯",
+      "󰤟",
+      "󰤢",
+      "󰤥",
+      "󰤨"
+    ],
+    "tooltip-format-wifi": "Wi-Fi: {essid}\n{ifname} · {ipaddr}\nSignal: {signalStrength}%",
+    "tooltip-format-disconnected": "Wi-Fi disconnected",
+    "on-click": "nm-connection-editor"
+  },
+  "network#ethernet": {
+    "interface": "en*",
+    "interval": 3,
+    "format": "󰌙",
+    "format-ethernet": "󰌘",
+    "format-linked": "󰈁",
+    "format-disconnected": "󰌙",
+    "format-disabled": "󰌙",
+    "tooltip-format-ethernet": "Ethernet: {ifname}\n{ipaddr}",
+    "tooltip-format-linked": "Ethernet: {ifname} (No IP)",
+    "tooltip-format-disconnected": "Ethernet disconnected",
+    "on-click": "nm-connection-editor"
+  },
   "network#speed": {
     "interval": 1,
     "format": "{ifname}",
-    "format-wifi": "{icon}  {bandwidthUpBytes}  {bandwidthDownBytes}",
-    "format-ethernet": "󰌘  {bandwidthUpBytes}  {bandwidthDownBytes}",
+    "format-wifi": " {bandwidthUpBytes}  {bandwidthDownBytes}",
+    "format-ethernet": " {bandwidthUpBytes}  {bandwidthDownBytes}",
     "format-disconnected": "󰌙",
     "tooltip-format": "{ipaddr}",
     "format-linked": "󰈁 {ifname} (No IP)",

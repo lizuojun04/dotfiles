@@ -17,6 +17,8 @@ echo waybar
 cp -r ~/.config/waybar  ./.config/
 echo swaync
 cp -r ~/.config/swaync  ./.config/
+echo fcitx5
+cp -r ~/.config/fcitx5  ./.config/
 echo yazi
 cp -r ~/.config/yazi    ./.config/
 echo bat
