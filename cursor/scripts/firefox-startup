@@ -4,6 +4,16 @@ unset LD_LIBRARY_PATH
 config="$HOME/.config/hypr/cursor.conf"
 theme=$(sed -n 's/^env = XCURSOR_THEME,//p' "$config" | tail -1)
 size=$(sed -n 's/^env = XCURSOR_SIZE,//p' "$config" | tail -1)
+# Snap cannot read a gtk.css symlink pointing into the host's hidden .config.
+# Keep the source in dotfiles and copy it into Snap's shared user directory.
+gtk_css="$HOME/.config/firefox/gtk.css"
+if [[ -f "$gtk_css" && -d "$HOME/snap/firefox/current" ]]; then
+    snap_gtk_common="$HOME/snap/firefox/common/.config/gtk-3.0"
+    snap_gtk_revision="$HOME/snap/firefox/current/.config/gtk-3.0"
+    mkdir -p "$snap_gtk_common" "$snap_gtk_revision"
+    cp -- "$gtk_css" "$snap_gtk_common/gtk.css"
+    ln -sfnT "$snap_gtk_common/gtk.css" "$snap_gtk_revision/gtk.css"
+fi
 # Apply after Snap's command chain, which replaces XCURSOR_PATH.
 exec /usr/bin/snap run --shell firefox -c '
     export XCURSOR_THEME="$1" XCURSOR_SIZE="$2"

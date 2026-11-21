@@ -1,0 +1,3 @@
+# MediaTek 0489:e111 is this laptop's Bluetooth adapter, not an MTP player.
+# libmtp's false positive makes GVFS reset USB and detaches btusb.
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0489", ATTR{idProduct}=="e111", ENV{MTP_NO_PROBE}="1", ENV{ID_MTP_DEVICE}="0", ENV{ID_MEDIA_PLAYER}="0"

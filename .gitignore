@@ -1,2 +1,4 @@
 **/kitty-themes/*
 !**/Pear_Tree.conf
+
+__pycache__/

@@ -407,6 +407,14 @@ EOF
     fi
 }
 
+install_dust() {
+    if ! command -v dust &> /dev/null; then
+        curl -sSfL https://raw.githubusercontent.com/bootandy/dust/refs/heads/master/install.sh | sh
+    else
+        print_success "dust installed"
+    fi
+}
+
 install_cli() {
     run_step kitty install_kitty
     run_step oh-my-zsh install_shell

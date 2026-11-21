@@ -13,19 +13,16 @@
   "modules-left": [
     "clock#5",
     "mpris",
-    "tray",
+    "group/connectivity",
     "group/notify"
   ],
   "modules-center": [
     "hyprland/workspaces"
   ],
   "modules-right": [
-    "bluetooth",
     "custom/volume",
     "backlight",
     "cpu",
-    "network#wifi",
-    "network#ethernet",
     "network#speed",
     "disk",
     "memory#1",
@@ -67,7 +64,30 @@
   },
   "tray": {
     "icon-size": 24,
-    "spacing": 6
+    "spacing": 6,
+    "reverse-direction": false
+  },
+  "group/connectivity": {
+    "orientation": "inherit",
+    "modules": [
+      "custom/network-wired",
+      "custom/network-wifi",
+      "tray"
+    ]
+  },
+  "custom/network-wired": {
+    "exec": "python3 $HOME/.config/waybar/scripts/NetworkIcon.py wired",
+    "interval": 3,
+    "return-type": "json",
+    "on-click": "python3 $HOME/.config/waybar/scripts/NetworkPopup.py",
+    "on-click-right": "nm-connection-editor"
+  },
+  "custom/network-wifi": {
+    "exec": "python3 $HOME/.config/waybar/scripts/NetworkIcon.py wifi",
+    "interval": 3,
+    "return-type": "json",
+    "on-click": "python3 $HOME/.config/waybar/scripts/NetworkPopup.py",
+    "on-click-right": "nm-connection-editor"
   },
   "bluetooth": {
     "format": "",
@@ -134,38 +154,6 @@
       "█"
     ],
     "on-click-right": "gnome-system-monitor"
-  },
-  "network#wifi": {
-    "interface": "wl*",
-    "interval": 3,
-    "format": "󰤭",
-    "format-wifi": "{icon}",
-    "format-linked": "󰤫",
-    "format-disconnected": "󰤭",
-    "format-disabled": "󰤭",
-    "format-icons": [
-      "󰤯",
-      "󰤟",
-      "󰤢",
-      "󰤥",
-      "󰤨"
-    ],
-    "tooltip-format-wifi": "Wi-Fi: {essid}\n{ifname} · {ipaddr}\nSignal: {signalStrength}%",
-    "tooltip-format-disconnected": "Wi-Fi disconnected",
-    "on-click": "nm-connection-editor"
-  },
-  "network#ethernet": {
-    "interface": "en*",
-    "interval": 3,
-    "format": "󰌙",
-    "format-ethernet": "󰌘",
-    "format-linked": "󰈁",
-    "format-disconnected": "󰌙",
-    "format-disabled": "󰌙",
-    "tooltip-format-ethernet": "Ethernet: {ifname}\n{ipaddr}",
-    "tooltip-format-linked": "Ethernet: {ifname} (No IP)",
-    "tooltip-format-disconnected": "Ethernet disconnected",
-    "on-click": "nm-connection-editor"
   },
   "network#speed": {
     "interval": 1,
