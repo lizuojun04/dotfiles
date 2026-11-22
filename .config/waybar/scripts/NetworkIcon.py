@@ -19,27 +19,27 @@ def ssid_text(ap):
 def wifi_status(client):
     devices = [device for device in client.get_devices() if isinstance(device, NM.DeviceWifi)]
     if not devices:
-        return "󰤭", "没有 Wi-Fi 设备"
+        return "󰤭", "No Wi-Fi device"
     if not client.wireless_get_enabled():
-        return "󰤭", "Wi-Fi 已关闭"
+        return "󰤭", "Wi-Fi is off"
     device = devices[0]
     if device.get_state() != NM.DeviceState.ACTIVATED:
-        return "󰤭", "Wi-Fi 未连接"
+        return "󰤭", "Wi-Fi disconnected"
     ap = device.get_active_access_point()
     strength = ap.get_strength() if ap else 0
     icons = ("󰤯", "󰤟", "󰤢", "󰤥", "󰤨")
     icon = icons[min(strength // 25, 4)]
-    return icon, f"Wi-Fi：{ssid_text(ap) or device.get_iface()} · {strength}% 信号"
+    return icon, f"Wi-Fi: {ssid_text(ap) or device.get_iface()} · {strength}% signal"
 
 
 def wired_status(client):
     devices = [device for device in client.get_devices() if isinstance(device, NM.DeviceEthernet)]
     if not devices:
-        return "󰌙", "没有有线网络设备"
+        return "󰌙", "No Ethernet device"
     device = devices[0]
     if device.get_state() == NM.DeviceState.ACTIVATED:
-        return "󰌘", f"有线网络已连接：{device.get_iface()}"
-    return "󰌙", f"有线网络未连接：{device.get_iface()}"
+        return "󰌘", f"Ethernet connected: {device.get_iface()}"
+    return "󰌙", f"Ethernet disconnected: {device.get_iface()}"
 
 
 if __name__ == "__main__":

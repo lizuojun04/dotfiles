@@ -66,10 +66,13 @@ install_app() {
         backup "$HOME/.local/share/applications/$desktop_name"
         python3 - "$source_desktop" "$HOME/.local/share/applications/$desktop_name" "$original_exec" "$HOME/.local/bin/$name" <<'PY'
 from pathlib import Path
-import sys
+import re,sys
 src,dst,old,new=sys.argv[1:]
 escaped=new.replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$')
-Path(dst).write_text(Path(src).read_text().replace('Exec='+old,'Exec="'+escaped+'"'))
+# Older xdg-open versions do not unquote the executable before looking it up.
+# HOME is expanded by the installer, not by the desktop-entry launcher.
+command=new if re.fullmatch(r'[/A-Za-z0-9_.-]+',new) else '"'+escaped+'"'
+Path(dst).write_text(Path(src).read_text().replace('Exec='+old,'Exec='+command))
 PY
     fi
 }

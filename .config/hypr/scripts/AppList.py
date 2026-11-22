@@ -29,7 +29,7 @@ class AppList(Gtk.Application):
             self.props.active_window.present()
             return
 
-        window = Gtk.ApplicationWindow(application=self, title="应用列表")
+        window = Gtk.ApplicationWindow(application=self, title="Applications")
         window.set_default_size(620, 650)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -39,13 +39,13 @@ class AppList(Gtk.Application):
         outer.set_margin_end(18)
         window.set_child(outer)
 
-        heading = Gtk.Label(label="应用列表")
+        heading = Gtk.Label(label="Applications")
         heading.set_halign(Gtk.Align.START)
         heading.add_css_class("title-2")
         outer.append(heading)
 
         self.search = Gtk.SearchEntry()
-        self.search.set_placeholder_text("搜索应用名称或说明…")
+        self.search.set_placeholder_text("Search applications by name or description…")
         self.search.connect("search-changed", self.on_search_changed)
         self.search.connect("activate", self.on_search_activate)
         outer.append(self.search)
@@ -61,7 +61,7 @@ class AppList(Gtk.Application):
         self.listbox = Gtk.ListBox()
         self.listbox.set_activate_on_single_click(True)
         self.listbox.add_css_class("boxed-list")
-        self.listbox.set_placeholder(Gtk.Label(label="没有找到匹配的应用"))
+        self.listbox.set_placeholder(Gtk.Label(label="No matching applications found"))
         self.listbox.connect("row-activated", self.on_row_activated)
         scroller.set_child(self.listbox)
 
@@ -117,7 +117,7 @@ class AppList(Gtk.Application):
         self.update_count()
 
     def update_count(self):
-        self.count.set_text(f"{sum(self.query in text for _, _, text in self.rows)} 个应用")
+        self.count.set_text(f"{sum(self.query in text for _, _, text in self.rows)} applications")
 
     def on_search_activate(self, _entry):
         for row, app, text in self.rows:
@@ -135,7 +135,7 @@ class AppList(Gtk.Application):
         try:
             app.launch([], Gdk.Display.get_default().get_app_launch_context())
         except Exception as error:
-            print(f"无法启动 {app.get_display_name()}: {error}", file=sys.stderr)
+            print(f"Unable to launch {app.get_display_name()}: {error}", file=sys.stderr)
             return
         self.quit()
 

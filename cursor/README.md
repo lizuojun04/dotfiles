@@ -106,6 +106,13 @@ Snap 启动链会重设 `XCURSOR_PATH`，且无法直接读取用户主题目录
 2. 安装 `~/.local/bin/firefox-startup`，在 Snap 启动链之后补上主题路径和大小。
 3. 创建当前用户的 Firefox 菜单入口，所有窗口/隐私窗口等动作均调用此脚本。
 
+安装器根据当前用户的 `$HOME` 生成 `.desktop` 中的绝对路径，例如
+`Exec=/home/alice/.local/bin/firefox-startup %u`，不会固定为原电脑的用户名。
+普通路径不加引号，以兼容旧版 `xdg-open`；含空格等特殊字符的路径才按规范加引号。
+`.desktop` 的 `Exec=` 不会展开 `~` 或 `$HOME`，不要直接替换成这两种写法。
+在新电脑安装 Snap Firefox 后，运行 `bash cursor/install.sh --firefox` 即可生成该电脑的入口，
+无需复制旧电脑生成的 `firefox_firefox.desktop`。
+
 这是同一份 Snap Firefox，账号、书签、扩展、更新和沙箱不变。
 
 完全退出 Firefox 后，从应用菜单打开，或执行：

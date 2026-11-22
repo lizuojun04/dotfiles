@@ -33,7 +33,7 @@ def status(sink: dict) -> dict:
 
     return {
         "text": f"{icon} {level_text}",
-        "tooltip": f"{sink['description']}\n左 {left}% · 右 {right}%" + (" · 已静音" if sink["mute"] else ""),
+        "tooltip": f"{sink['description']}\nLeft {left}% · Right {right}%" + (" · Muted" if sink["mute"] else ""),
         "class": "muted" if sink["mute"] else "normal",
     }
 
@@ -45,7 +45,7 @@ def emit_status() -> None:
         sink = next(item for item in sinks if item["name"] == name)
         result = status(sink)
     except (OSError, subprocess.CalledProcessError, StopIteration, KeyError, ValueError, IndexError):
-        result = {"text": "󰖁", "tooltip": "没有默认音频输出", "class": "muted"}
+        result = {"text": "󰖁", "tooltip": "No default audio output", "class": "muted"}
     print(json.dumps(result, ensure_ascii=False), flush=True)
 
 

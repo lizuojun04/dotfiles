@@ -6,8 +6,8 @@ state=$(hyprctl -j getoption animations:enabled | jq -er '.int | select(. == 0 o
 next=$((1-state))
 hyprctl keyword animations:enabled "$next" >/dev/null
 if [[ "$next" == 0 ]]; then
-    message='❌动画已关闭'
+    message='❌Animations disabled'
 else
-    message='✅动画已开启'
+    message='✅Animations enabled'
 fi
-notify-send -a Hyprland -t 2500 '动画开关' "$message" || true
+notify-send -a Hyprland -t 2500 'Animations' "$message" || true

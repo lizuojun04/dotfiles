@@ -34,7 +34,7 @@ class NetworkPopup(Gtk.Application):
             self.window.present()
             return
 
-        self.window = Gtk.ApplicationWindow(application=self, title="Wi-Fi 网络")
+        self.window = Gtk.ApplicationWindow(application=self, title="Wi-Fi Networks")
         self.window.set_default_size(460, 570)
         self.window.connect("close-request", self.on_close)
         self.install_css()
@@ -51,7 +51,7 @@ class NetworkPopup(Gtk.Application):
         title.set_xalign(0)
         heading.append(title)
         refresh = Gtk.Button(icon_name="view-refresh-symbolic")
-        refresh.set_tooltip_text("重新扫描")
+        refresh.set_tooltip_text("Scan again")
         refresh.connect("clicked", lambda *_: self.scan())
         heading.append(refresh)
         self.wifi_switch = Gtk.Switch()
@@ -59,7 +59,7 @@ class NetworkPopup(Gtk.Application):
         self.wifi_switch.connect("notify::active", self.on_wifi_switch)
         heading.append(self.wifi_switch)
 
-        self.status = Gtk.Label(label="正在读取网络…")
+        self.status = Gtk.Label(label="Loading networks…")
         self.status.set_xalign(0)
         self.status.set_wrap(True)
         self.status.add_css_class("status")
@@ -81,7 +81,7 @@ class NetworkPopup(Gtk.Application):
         self.wired.set_xalign(0)
         self.wired.set_hexpand(True)
         footer.append(self.wired)
-        advanced = Gtk.Button(label="高级设置")
+        advanced = Gtk.Button(label="Advanced settings")
         advanced.connect("clicked", lambda *_: Gio.Subprocess.new(["nm-connection-editor"], Gio.SubprocessFlags.NONE))
         footer.append(advanced)
 
@@ -93,7 +93,7 @@ class NetworkPopup(Gtk.Application):
         try:
             self.client = NM.Client.new(None)
         except GLib.Error as error:
-            self.status.set_text(f"无法连接 NetworkManager：{error.message}")
+            self.status.set_text(f"Unable to connect to NetworkManager: {error.message}")
             self.wifi_switch.set_sensitive(False)
             return
         self.client.connect("notify::wireless-enabled", lambda *_: self.render())
@@ -161,7 +161,7 @@ class NetworkPopup(Gtk.Application):
     def on_wifi_switch(self, switch, _property):
         if self.client and switch.get_active() != self.client.wireless_get_enabled():
             self.client.wireless_set_enabled(switch.get_active())
-            self.status.set_text("正在切换 Wi-Fi…")
+            self.status.set_text("Switching Wi-Fi…")
             if switch.get_active():
                 GLib.timeout_add_seconds(2, self.scan_after_enable)
 
@@ -172,26 +172,26 @@ class NetworkPopup(Gtk.Application):
     def scan(self):
         if not self.device or not self.client.wireless_get_enabled():
             return
-        self.status.set_text("正在搜索附近的 Wi-Fi…")
+        self.status.set_text("Scanning for nearby Wi-Fi networks…")
         self.device.request_scan_async(None, self.scan_done)
 
     def scan_done(self, device, result):
         try:
             device.request_scan_finish(result)
-            self.status.set_text("选择网络以连接")
+            self.status.set_text("Select a network to connect")
         except GLib.Error as error:
             # NetworkManager rate-limits scans; its cached list is still usable.
-            self.status.set_text(f"显示最近扫描结果：{error.message}")
+            self.status.set_text(f"Showing previous scan results: {error.message}")
         self.render()
 
     def on_device_state(self, device, _property):
         if self.pending_name:
             state = device.get_state()
             if state == NM.DeviceState.ACTIVATED:
-                self.status.set_text(f"已连接 {self.pending_name}")
+                self.status.set_text(f"Connected to {self.pending_name}")
                 self.pending_name = None
             elif state == NM.DeviceState.FAILED:
-                self.status.set_text(f"连接 {self.pending_name} 失败；请检查密码或网络状态")
+                self.status.set_text(f"Failed to connect to {self.pending_name}; check the password or network status")
                 self.pending_name = None
         self.render()
 
@@ -205,10 +205,10 @@ class NetworkPopup(Gtk.Application):
         while child := self.networks.get_first_child():
             self.networks.remove(child)
         if not self.device:
-            self.status.set_text("没有找到 Wi-Fi 设备")
+            self.status.set_text("No Wi-Fi device found")
             return
         if not enabled:
-            self.status.set_text("Wi-Fi 已关闭")
+            self.status.set_text("Wi-Fi is off")
             return
 
         active = self.device.get_active_access_point()
@@ -225,7 +225,7 @@ class NetworkPopup(Gtk.Application):
             -ap.get_strength(),
         ))
         if not aps:
-            self.status.set_text("没有找到附近的 Wi-Fi；可以点击刷新")
+            self.status.set_text("No nearby Wi-Fi networks found; click refresh to scan again")
         for ap in aps:
             connected = bool(active and ssid_bytes(ap.get_ssid()) == ssid_bytes(active.get_ssid()))
             self.add_network(ap, connected)
@@ -234,9 +234,9 @@ class NetworkPopup(Gtk.Application):
         for device in self.client.get_devices():
             if isinstance(device, NM.DeviceEthernet):
                 if device.get_state() == NM.DeviceState.ACTIVATED:
-                    return f"󰈀  有线网络已连接 · {device.get_iface()}"
-                return f"󰈀  有线网络未连接 · {device.get_iface()}"
-        return "󰈀  没有有线网络设备"
+                    return f"󰈀  Ethernet connected · {device.get_iface()}"
+                return f"󰈀  Ethernet disconnected · {device.get_iface()}"
+        return "󰈀  No Ethernet device"
 
     def add_network(self, ap, connected):
         secure = bool(ap.get_flags() or ap.get_wpa_flags() or ap.get_rsn_flags())
@@ -257,7 +257,7 @@ class NetworkPopup(Gtk.Application):
         name.set_ellipsize(3)
         name.add_css_class("network-name")
         labels.append(name)
-        detail = Gtk.Label(label=f"{'已连接 · ' if connected else ''}{strength}% 信号{' · 需密码' if secure else ' · 开放网络'}")
+        detail = Gtk.Label(label=f"{'Connected · ' if connected else ''}{strength}% signal{' · Password required' if secure else ' · Open network'}")
         detail.set_xalign(0)
         detail.add_css_class("network-detail")
         labels.append(detail)
@@ -274,7 +274,7 @@ class NetworkPopup(Gtk.Application):
             wireless = profile.get_setting_wireless()
             if wireless and ssid_bytes(wireless.get_ssid()) == ssid_bytes(ap.get_ssid()):
                 self.pending_name = name
-                self.status.set_text(f"正在连接 {name}…")
+                self.status.set_text(f"Connecting to {name}…")
                 self.client.activate_connection_async(profile, self.device, ap.get_path(), None, self.existing_activated, name)
                 return
 
@@ -286,12 +286,12 @@ class NetworkPopup(Gtk.Application):
             elif flags & AP_SECURITY.KEY_MGMT_SAE:
                 self.ask_password(ap, "sae")
             else:
-                self.status.set_text("此网络使用企业认证或旧式加密，当前窗口暂不支持首次连接")
+                self.status.set_text("This network uses enterprise authentication or legacy encryption; use advanced settings to connect for the first time")
         else:
             self.create_connection(ap, "", "")
 
     def ask_password(self, ap, key_mgmt):
-        dialog = Gtk.Window(title=f"连接 {ssid_text(ap.get_ssid())}", transient_for=self.window, modal=True)
+        dialog = Gtk.Window(title=f"Connect to {ssid_text(ap.get_ssid())}", transient_for=self.window, modal=True)
         dialog.set_default_size(340, -1)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.set_margin_top(18)
@@ -299,7 +299,7 @@ class NetworkPopup(Gtk.Application):
         box.set_margin_start(18)
         box.set_margin_end(18)
         dialog.set_child(box)
-        box.append(Gtk.Label(label=f"输入“{ssid_text(ap.get_ssid())}”的 Wi-Fi 密码"))
+        box.append(Gtk.Label(label=f"Enter the Wi-Fi password for “{ssid_text(ap.get_ssid())}”"))
         entry = Gtk.PasswordEntry()
         entry.set_show_peek_icon(True)
         box.append(entry)
@@ -310,17 +310,17 @@ class NetworkPopup(Gtk.Application):
         buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         buttons.set_halign(Gtk.Align.END)
         box.append(buttons)
-        cancel = Gtk.Button(label="取消")
+        cancel = Gtk.Button(label="Cancel")
         cancel.connect("clicked", lambda *_: dialog.close())
         buttons.append(cancel)
-        connect = Gtk.Button(label="连接")
+        connect = Gtk.Button(label="Connect")
         connect.add_css_class("suggested-action")
         buttons.append(connect)
 
         def submit(*_):
             password = entry.get_text()
             if len(password) < 8:
-                error.set_text("WPA/WPA2 密码至少需要 8 个字符")
+                error.set_text("WPA/WPA2 passwords must contain at least 8 characters")
                 return
             dialog.close()
             self.create_connection(ap, password, key_mgmt)
@@ -348,7 +348,7 @@ class NetworkPopup(Gtk.Application):
             security.set_property("psk", password)
             connection.add_setting(security)
         self.pending_name = name
-        self.status.set_text(f"正在连接 {name}…")
+        self.status.set_text(f"Connecting to {name}…")
         self.client.add_and_activate_connection_async(
             connection, self.device, ap.get_path(), None, self.new_activated, name
         )
@@ -356,19 +356,19 @@ class NetworkPopup(Gtk.Application):
     def existing_activated(self, client, result, name):
         try:
             client.activate_connection_finish(result)
-            self.status.set_text(f"已请求连接 {name}，正在等待网络就绪…")
+            self.status.set_text(f"Connection to {name} requested; waiting for the network…")
         except GLib.Error as error:
             self.pending_name = None
-            self.status.set_text(f"连接 {name} 失败：{error.message}")
+            self.status.set_text(f"Failed to connect to {name}: {error.message}")
         self.render()
 
     def new_activated(self, client, result, name):
         try:
             client.add_and_activate_connection_finish(result)
-            self.status.set_text(f"已请求连接 {name}，正在等待网络就绪…")
+            self.status.set_text(f"Connection to {name} requested; waiting for the network…")
         except GLib.Error as error:
             self.pending_name = None
-            self.status.set_text(f"连接 {name} 失败：{error.message}")
+            self.status.set_text(f"Failed to connect to {name}: {error.message}")
         self.render()
 
 

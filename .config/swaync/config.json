@@ -15,8 +15,8 @@
   "notification-icon-size": 64,
   "notification-body-image-height": 100,
   "notification-body-image-width": 200,
-  "timeout": 2,
-  "timeout-low": 2,
+  "timeout": 4,
+  "timeout-low": 4,
   "timeout-critical": 0,
   "fit-to-screen": true,
   "control-center-width": 500,
@@ -29,6 +29,11 @@
   "hide-on-action": true,
   "script-fail-notify": true,
   "scripts": {
+    "codex-complete-sound": {
+      "exec": "/usr/bin/pw-play /usr/share/sounds/freedesktop/stereo/complete.oga",
+      "app-name": "^kitty$",
+      "summary": "^Codex$"
+    },
     "example-script": {
       "exec": "echo 'Do something...'",
       "urgency": "Normal"

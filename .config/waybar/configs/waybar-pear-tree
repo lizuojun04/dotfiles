@@ -65,6 +65,7 @@
   "tray": {
     "icon-size": 24,
     "spacing": 6,
+    "show-passive-items": true,
     "reverse-direction": false
   },
   "group/connectivity": {
@@ -88,18 +89,6 @@
     "return-type": "json",
     "on-click": "python3 $HOME/.config/waybar/scripts/NetworkPopup.py",
     "on-click-right": "nm-connection-editor"
-  },
-  "bluetooth": {
-    "format": "",
-    "format-on": "",
-    "format-connected": "󰂱 {num_connections}",
-    "format-off": "󰂲",
-    "format-disabled": "󰂲",
-    "format-no-controller": "󰂲",
-    "tooltip-format": "蓝牙：{status}",
-    "tooltip-format-connected": "已连接 {num_connections} 台设备",
-    "on-click": "blueman-manager",
-    "on-click-right": "blueman-manager"
   },
   "custom/volume": {
     "exec": "python3 $HOME/.config/waybar/scripts/VolumeStatus.py --watch",

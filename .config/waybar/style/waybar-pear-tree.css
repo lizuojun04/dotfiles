@@ -95,7 +95,6 @@ tooltip label {
 #backlight,
 #backlight-slider,
 #battery,
-#bluetooth,
 #clock,
 #cpu,
 #disk,
@@ -206,7 +205,7 @@ tooltip label {
     /* border: 2px solid @color7; <-- REMOVED */
 }
 
-/* Wired, Wi-Fi, Bluetooth tray icon and input method share one pill. */
+/* Network controls and native Bluetooth/input-method/application tray icons. */
 #connectivity {
     background-color: @background-alt;
     border-radius: 20px;
@@ -247,11 +246,6 @@ tooltip label {
     color: #2ac3de;
 }
 
-
-#bluetooth {
-    color: #b4befe;
-    margin-right: 10px
-} 
 
 #custom-volume {
     background-color: @background-alt; /*@color12;*/
