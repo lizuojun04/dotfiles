@@ -231,7 +231,7 @@ EOF
 }
 
 install_desktop_shell() {
-    install_packages wl-clipboard file
+    install_packages wl-clipboard file go-mtpfs
     local name
     for name in fzf-preview.sh github-contrib; do
         install -Dm755 "$DOT_DIR/.local/bin/$name" "$HOME/.local/bin/$name"
