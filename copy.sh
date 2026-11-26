@@ -8,31 +8,33 @@ for asset in .local/bin/fzf-preview.sh .local/bin/github-contrib; do
 done
 
 echo fzf
-cp -r ~/.config/fzf     ./.config/
+cp -r ~/.config/fzf                ./.config/
 echo hypr
-cp -r ~/.config/hypr    ./.config/
+cp -r ~/.config/hypr               ./.config/
 echo kitty
-cp -r ~/.config/kitty   ./.config/
+cp -r ~/.config/kitty              ./.config/
 echo nvim
-cp -r ~/.config/nvim    ./.config/
+cp -r ~/.config/nvim               ./.config/
 echo satty
-cp -r ~/.config/satty   ./.config/
+cp -r ~/.config/satty              ./.config/
 echo serie
-cp -r ~/.config/serie   ./.config/
+cp -r ~/.config/serie              ./.config/
 echo waybar
-cp -r ~/.config/waybar  ./.config/
+cp -r ~/.config/waybar             ./.config/
 echo swaync
-cp -r ~/.config/swaync  ./.config/
+cp -r ~/.config/swaync             ./.config/
 echo fcitx5
-cp -r ~/.config/fcitx5  ./.config/
+cp -r ~/.config/fcitx5             ./.config/
 echo yazi
-cp -r ~/.config/yazi    ./.config/
+cp -r ~/.config/yazi               ./.config/
 echo bat
-cp -r ~/.config/bat     ./.config/
+cp -r ~/.config/bat                ./.config/
 echo lazygit
-cp -r ~/.config/lazygit ./.config/
+cp -r ~/.config/lazygit            ./.config/
 echo ripgrep
-cp ~/.config/.ripgreprc ./.config/
+cp ~/.config/.ripgreprc            ./.config/
+echo xdg-desktop-portal
+cp -r ~/.config/xdg-desktop-portal ./.config/
 
 # echo .bashrc
 # cp ~/.bashrc .
