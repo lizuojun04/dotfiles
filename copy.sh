@@ -42,6 +42,8 @@ echo pear-tree.zsh-theme
 cp ~/.oh-my-zsh/themes/pear-tree.zsh-theme .
 echo .tmux.conf
 cp ~/.tmux.conf .
+echo .vimrc
+cp ~/.vimrc .
 # TODO 还有 .opencode
 
 rm -rf ./.config/yazi/flavors

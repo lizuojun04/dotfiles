@@ -155,8 +155,10 @@ highlight VertSplit    guifg=#414868 guibg=#1a1b26 ctermfg=60 ctermbg=234 gui=NO
 
 " 选中、搜索、括号匹配
 highlight Visual       guifg=NONE    guibg=#283457 ctermfg=NONE ctermbg=24 gui=NONE cterm=NONE
+set hlsearch incsearch
 highlight Search       guifg=#c0caf5 guibg=#3d59a1 ctermfg=189 ctermbg=61 gui=NONE cterm=NONE
 highlight IncSearch    guifg=#1a1b26 guibg=#ff9e64 ctermfg=234 ctermbg=215 gui=NONE cterm=NONE
+highlight! link CurSearch IncSearch
 highlight MatchParen   guifg=#ff9e64 guibg=#292e42 ctermfg=215 ctermbg=235 gui=bold cterm=bold
 
 " 状态栏、标签栏
