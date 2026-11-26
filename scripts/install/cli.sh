@@ -272,13 +272,45 @@ install_opencode() {
 
 install_codex() {
     if ! command -v codex &> /dev/null; then
-        print_info "install codex ---------------------------------------------------"
-        curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_RELEASE=0.159.3 CODEX_NON_INTERACTIVE=1 sh
+        print_info "install codex ----------------------------------------------------"
+        curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
         codex --version
         persist_directory "$HOME/.codex"
     else
         print_success "codex installed"
     fi
+
+    # Let Codex merge these keys into the user's TOML, including an existing [tui].
+    timeout 30s python3 - <<'PY'
+import json
+import subprocess
+
+settings = {
+    "notifications": ["agent-turn-complete"],
+    "notification_method": "osc777",
+    "notification_condition": "always",
+}
+edits = [{"keyPath": "tui." + key, "value": value, "mergeStrategy": "replace"}
+         for key, value in settings.items()]
+with subprocess.Popen(["codex", "app-server"], stdin=subprocess.PIPE,
+                      stdout=subprocess.PIPE, text=True) as server:
+    def request(number, method, params):
+        print(json.dumps(dict(id=number, method=method, params=params)), file=server.stdin, flush=True)
+        for line in server.stdout:
+            reply = json.loads(line)
+            if reply.get("id") == number:
+                if "error" in reply:
+                    raise SystemExit(reply["error"]["message"])
+                return
+        raise SystemExit("Codex exited before confirming " + method)
+
+    try:
+        request(1, "initialize", {"clientInfo": {"name": "dotfiles", "version": "1"}})
+        print('{"method":"initialized","params":{}}', file=server.stdin, flush=True)
+        request(2, "config/batchWrite", {"edits": edits})
+    finally:
+        server.terminate()
+PY
 }
 
 install_bat() {
