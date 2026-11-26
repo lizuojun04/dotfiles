@@ -1,9 +1,9 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 
 # 还有在 .bashrc 中 fzf, zoxide
 for asset in .local/bin/fzf-preview.sh .local/bin/github-contrib; do
     if [[ -f "$HOME/$asset" ]]; then
-        mkdir -p "./${asset:h}" && cp -p "$HOME/$asset" "./$asset" || exit 1
+        mkdir -p "./${asset%/*}" && cp -p "$HOME/$asset" "./$asset" || exit 1
     fi
 done
 
