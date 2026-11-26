@@ -77,50 +77,6 @@ configure_shell_path() {
     fi
 }
 
-install_proxy() {
-    if [ "$USE_PROXY" -eq 1 ]; then
-        if ! grep -q -E "proxy_on|proxy_off" "$HOME/.zshrc" &> /dev/null; then
-            cat << 'EOF' >> "$HOME/.zshrc"
-alias proxy_on="
-export HTTP_PROXY=http://127.0.0.1:7890
-export HTTPS_PROXY=http://127.0.0.1:7890
-export ALL_PROXY=socks5h://127.0.0.1:7890
-export http_proxy=http://127.0.0.1:7890
-export https_proxy=http://127.0.0.1:7890
-export all_proxy=socks5h://127.0.0.1:7890
-"
-alias proxy_off="unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"
-proxy_on
-
-EOF
-        fi
-        if ! command -v mihomo &> /dev/null; then
-            print_info "install mihomo ---------------------------------------------------"
-            if ! [ -e "./mihomo-linux-amd64-v1.19.20.gz" ]; then
-                curl -fL -O ${GITHUB_PREFIX}https://github.com/MetaCubeX/mihomo/releases/download/v1.19.20/mihomo-linux-amd64-v1.19.20.gz
-            fi
-            if command -v gzip &> /dev/null; then
-                gzip -d mihomo-linux-amd64-v1.19.20.gz
-                chmod +x mihomo-linux-amd64-v1.19.20
-                mv mihomo-linux-amd64-v1.19.20 "$HOME/.local/bin/mihomo"
-                mkdir -p "$HOME/.config/mihomo"
-                if ! [ -e "$HOME/.config/mihomo/geoip.metadb" ]; then
-                    curl -fL -O ${GITHUB_PREFIX}https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat
-                    mv geoip.dat "$HOME/.config/mihomo/geoip.metadb"
-                fi
-                if ! [ -e "$HOME/.config/mihomo/geosite.dat" ]; then
-                    curl -fL -O ${GITHUB_PREFIX}https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat
-                    mv geosite.dat "$HOME/.config/mihomo/geosite.dat"
-                fi
-            else
-                print_error "gzip not found, please install gzip first"
-            fi
-        else
-            print_success "mihomo installed"
-        fi
-    fi
-}
-
 install_nvim() {
     # 下载并安装 nvim
     if ! [ -f "$HOME/.local/bin/nvim_app/AppRun" ] && ! command -v nvim &> /dev/null; then
@@ -419,9 +375,6 @@ install_cli() {
     run_step kitty install_kitty
     run_step oh-my-zsh install_shell
     run_step shell-path configure_shell_path
-    if [ "$USE_PROXY" -eq 1 ]; then
-        run_step proxy install_proxy
-    fi
     run_step neovim install_nvim
     run_step tree-sitter install_treesitter
     run_step utftex install_utftex

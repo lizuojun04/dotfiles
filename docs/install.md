@@ -31,7 +31,7 @@ Hyprland 配置按原有流程另行同步。使用仓库的 `.config/hypr/` 后
 
 公共工具保留原脚本的版本：kitty、oh-my-zsh、Neovim、tree-sitter、utftex、
 nvm/Node 24、fzf、ripgrep、zoxide、opencode、Codex、bat、lazygit、yazi。
-仅传入 `--use-proxy` 时额外安装 mihomo。
+需要 VPN 时，先手动配置并连接，再运行安装器。
 
 ## 权限和依赖
 
@@ -95,13 +95,12 @@ bash install.sh --profile desktop --sudo --hyprland-source /path/to/Hyprland
 ## 网络与持久化
 
 ```bash
-bash install.sh --profile server --no-sudo --use-mirror --use-proxy
+bash install.sh --profile server --no-sudo --use-mirror
 bash install.sh --profile server --sudo --base /existing/persistent/directory
 ```
 
 `--use-mirror` 仅为本次运行设置 GitHub URL 和进程级 git 配置，不修改全局 git 配置。
 GitLab 源码和 PyPI 工具链下载仍使用各自的官方服务。
-`--use-proxy` 使用 `127.0.0.1:7890`；系统 apt 代理也由脚本在本次命令中传递。
 
 默认不移动用户目录。指定 `--base` 后，将新安装的 `.oh-my-zsh`、`.nvm`、
 `.opencode`、`.codex`、`.zsh-complete` 移到持久化目录并建立符号链接。
@@ -114,7 +113,7 @@ bash tests/install.sh
 ```
 
 测试验证参数和权限分支、dry-run、失败后继续执行、依赖跳过、目录冲突保护、
-镜像/代理和桌面启动包装器，不会安装软件或修改用户配置。
+镜像和桌面启动包装器，不会安装软件或修改用户配置。
 本次重构没有在干净的 Ubuntu 24.04 上完整执行 Hyprland 编译，也未验证图形会话；
 需要在目标机器实际安装后完成这部分验证。出现错误时按保留日志定位依赖或编译问题。
 

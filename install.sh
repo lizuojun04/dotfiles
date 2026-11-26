@@ -5,7 +5,6 @@ DOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE=server
 PRIVILEGE=none
 USE_MIRROR=0
-USE_PROXY=0
 DRY_RUN=0
 HYPRLAND_REF="${HYPRLAND_REF:-v0.52.2}"
 HYPRLAND_SOURCE="${HYPRLAND_SOURCE:-}"
@@ -29,7 +28,6 @@ Usage: bash install.sh [options]
   --no-sudo                 只安装用户目录工具，缺失依赖时跳过（默认）
   --base PATH               可选持久化目录，必须已存在且可写
   --use-mirror              GitHub 使用 gh-proxy.com，仅影响本次安装
-  --use-proxy               使用 127.0.0.1:7890 的 HTTP/SOCKS 代理
   --dry-run                 显示计划，不下载、不写配置、不执行 sudo
   --hyprland-source PATH    使用已有 Hyprland 源码，不切换分支或更新仓库
   --hyprland-ref REF        官方 tag（默认 v0.52.2；其他版本需自行匹配依赖）
@@ -64,7 +62,6 @@ main() {
             --sudo) PRIVILEGE=sudo; shift ;;
             --no-sudo) PRIVILEGE=none; shift ;;
             --use-mirror) USE_MIRROR=1; shift ;;
-            --use-proxy) USE_PROXY=1; shift ;;
             --dry-run) DRY_RUN=1; shift ;;
             *) print_error "未知参数：$1"; return 2 ;;
         esac
@@ -85,7 +82,7 @@ main() {
     if [ "$DRY_RUN" -eq 1 ]; then
         print_plan; return 0
     fi
-    setup_network
+    setup_mirror
     if [ "$PROFILE" = desktop ]; then
         desktop_preflight || return 1
     fi

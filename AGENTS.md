@@ -4,7 +4,7 @@ Owner: `lizuojun`. Personal dotfiles backup + server bootstrap. Focus on Linux (
 
 ## Repo structure
 
-- `/install.sh` — bootstrap script: installs kitty, oh-my-zsh, nvim (AppImage), tree-sitter, nvm/node 24, fzf, ripgrep, zoxide, bat, lazygit, opencode. Supports `--use-mirror` (gh-proxy.com prefix) and `--use-proxy` (127.0.0.1:7890).
+- `/install.sh` — bootstrap script: installs kitty, oh-my-zsh, nvim (AppImage), tree-sitter, nvm/node 24, fzf, ripgrep, zoxide, bat, lazygit, opencode. Supports `--use-mirror` (gh-proxy.com prefix).
 - `/setup.sh` — symlinks `$HOME/{.tmux.conf,.config,.cache,.local,Codespace}` to persistent storage at `$BASE`. Run after `new_user.sh`.
 - `/new_user.sh` — creates user + sudo + chowns `$BASE`. Run as root.
 - `/copy.sh` — syncs current `~/.config/*`, `~/.zshrc`, `~/.bashrc`, `~/.tmux.conf`, theme back into this repo. **This is how configs are saved.**

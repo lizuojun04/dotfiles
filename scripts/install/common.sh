@@ -7,12 +7,7 @@ print_info() { printf '[INFO] %s\n' "$*"; }
 print_success() { printf '[SUCCESS] %s\n' "$*"; }
 print_error() { printf '[ERROR] %s\n' "$*" >&2; }
 
-setup_network() {
-    if [ "$USE_PROXY" -eq 1 ]; then
-        export HTTP_PROXY=http://127.0.0.1:7890
-        export HTTPS_PROXY="$HTTP_PROXY" ALL_PROXY=socks5h://127.0.0.1:7890
-        export http_proxy="$HTTP_PROXY" https_proxy="$HTTPS_PROXY" all_proxy="$ALL_PROXY"
-    fi
+setup_mirror() {
     if [ "$USE_MIRROR" -eq 1 ]; then
         GITHUB_PREFIX=https://gh-proxy.com/
         # 仅添加进程级 git 配置，保留用户已有配置。
@@ -86,7 +81,7 @@ print_plan() {
         print_info "不调用 sudo，不安装系统包；按已有依赖安装用户目录工具"
         print_info "检查系统工具：timg、ImageMagick、rsvg-convert、bubblewrap"
     fi
-    print_info "公共工具：kitty oh-my-zsh mihomo(--use-proxy) neovim tree-sitter utftex"
+    print_info "公共工具：kitty oh-my-zsh neovim tree-sitter utftex"
     print_info "公共工具：nvm/node24 fzf ripgrep zoxide opencode codex bat lazygit yazi"
     if [ "$PROFILE" = desktop ]; then
         print_info "桌面额外应用：Hyprland satty kd fzfp github-contrib cpic"

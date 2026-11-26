@@ -34,22 +34,11 @@ setup_privilege() {
         }
         sudo -v || return 1
         SUDO=(sudo)
-        if [ "$USE_PROXY" -eq 1 ]; then
-            SUDO+=("--preserve-env=http_proxy,https_proxy,all_proxy,HTTP_PROXY,HTTPS_PROXY,ALL_PROXY")
-        fi
     fi
-}
-apt_command() {
-    local options=()
-    if [ "$USE_PROXY" -eq 1 ]; then
-        options=(-o Acquire::http::Proxy=http://127.0.0.1:7890
-                 -o Acquire::https::Proxy=http://127.0.0.1:7890)
-    fi
-    "${SUDO[@]}" apt-get "${options[@]}" "$@"
 }
 install_packages() {
     case "$PACKAGE_MANAGER" in
-        apt) apt_command install -y --no-install-recommends "$@" ;;
+        apt) "${SUDO[@]}" apt-get install -y --no-install-recommends "$@" ;;
         pacman) "${SUDO[@]}" pacman -S --needed --noconfirm "$@" ;;
         dnf) "${SUDO[@]}" dnf install -y "$@" ;;
         *) print_error "不支持的包管理器"; return 1 ;;
@@ -57,7 +46,7 @@ install_packages() {
 }
 install_system_dependencies() {
     if [ "$PACKAGE_MANAGER" = apt ]; then
-        apt_command update || return 1
+        "${SUDO[@]}" apt-get update || return 1
     fi
     install_packages "${SYSTEM_PACKAGES[@]}"
 }

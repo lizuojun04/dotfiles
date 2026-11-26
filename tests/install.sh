@@ -60,23 +60,12 @@ if persist_directory "$test_dir/source-two"; then fail "覆盖了冲突目录"; 
 
 # 镜像仅修改当前子进程配置，不写全局 git 配置。
 (
-    USE_MIRROR=1 USE_PROXY=1 GIT_CONFIG_COUNT=1
+    USE_MIRROR=1 GIT_CONFIG_COUNT=1
     export GIT_CONFIG_KEY_0=test.preserved GIT_CONFIG_VALUE_0=yes
-    setup_network
+    setup_mirror
     [ "$GIT_CONFIG_COUNT" -eq 2 ] || fail "未保留已有进程 git 配置"
     [ "$GIT_CONFIG_VALUE_0" = yes ] || fail "已有进程 git 配置被覆盖"
     [ "$GIT_CONFIG_VALUE_1" = https://github.com/ ] || fail "镜像未设置"
-    [ "$http_proxy" = http://127.0.0.1:7890 ] || fail "代理未设置"
-)
-
-# sudo 的 apt 调用显式携带代理选项，不依赖 sudo 是否保留环境变量。
-(
-    USE_PROXY=1
-    SUDO=()
-    apt-get() { printf '%s\n' "$@"; }
-    output="$(apt_command update)"
-    [[ "$output" == *'Acquire::http::Proxy=http://127.0.0.1:7890'* ]] || fail "apt HTTP 代理丢失"
-    [[ "$output" == *'Acquire::https::Proxy=http://127.0.0.1:7890'* ]] || fail "apt HTTPS 代理丢失"
 )
 
 # 启动包装器应选择独立前缀下的工具，并原样传递参数。
@@ -87,4 +76,4 @@ ln -s "$(type -P printf)" "$prefix/bin/hyprctl"
 ln -s "$prefix/launcher" "$test_dir/bin/hyprctl"
 result="$("$test_dir/bin/hyprctl" '%s' 'argument with spaces')"
 [ "$result" = 'argument with spaces' ] || fail "启动包装器参数传递失败"
-printf 'PASS: 参数、权限分支、失败处理、持久化、镜像/代理和桌面启动包装器\n'
+printf 'PASS: 参数、权限分支、失败处理、持久化、镜像和桌面启动包装器\n'
