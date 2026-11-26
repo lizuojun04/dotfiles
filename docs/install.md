@@ -5,7 +5,7 @@
 - `common.sh`：日志、网络设置、逐项执行、持久化、安装汇总。
 - `system.sh`：sudo/root 权限和发行版系统依赖。
 - `cli.sh`：原脚本的公共工具，安装到用户目录。
-- `desktop.sh`：Ubuntu 24.04 的 Hyprland 源码编译和 satty 二进制安装。
+- `desktop.sh`：Ubuntu 24.04 的 Hyprland 源码编译、satty、kd 和桌面 Zsh 工具安装。
 - `hyprland-launcher.sh`：为独立编译目录设置运行库路径。
 
 ## 三种使用场景
@@ -22,8 +22,12 @@ bash install.sh --profile desktop --sudo
 ```
 
 默认场景为 `server --no-sudo`，避免普通执行意外安装系统包。
-`desktop` 包含全部公共 CLI，只额外添加 Hyprland 和 satty 及其依赖。
-它不复制桌面 dotfiles，也不配置显示管理器或启动图形会话。
+`desktop` 包含全部公共 CLI，额外安装 Hyprland、satty、kd、桌面 Zsh 工具及其依赖。
+安装器会将 `fzf-preview.sh` 和 `github-contrib` 放到 `~/.local/bin/`，将桌面函数、别名和 kd 补全直接写入 `~/.zshrc`。打开新的 Zsh 即可使用 `fzfp`、`contrib`、`cpic` 和 kd 补全。贡献图沿用本机的 `~/Person/key/github` 凭据，每天首次成功显示后记录日期。
+
+kd 使用 [lizuojun04/kd 的安装脚本](https://github.com/lizuojun04/kd/blob/main/scripts/install.sh)，下载该 fork 的最新 release 到 `~/.local/bin/kd`。本机已有支持 Zsh 补全的 kd 时跳过下载。
+
+Hyprland 配置按原有流程另行同步。使用仓库的 `.config/hypr/` 后可按 **Super + Alt + K** 打开 kd 浮窗。
 
 公共工具保留原脚本的版本：kitty、oh-my-zsh、Neovim、tree-sitter、utftex、
 nvm/Node 24、fzf、ripgrep、zoxide、opencode、Codex、bat、lazygit、yazi。

@@ -214,7 +214,78 @@ install_satty() {
     install -Dm644 assets/satty.svg "$HOME/.local/share/icons/hicolor/scalable/apps/satty.svg"
 }
 
+install_kd() {
+    local kd="$HOME/.local/bin/kd"
+    if [[ ! -x "$kd" ]] || ! "$kd" --completion zsh >/dev/null 2>&1; then
+        curl -fsSL --retry 3 https://raw.githubusercontent.com/lizuojun04/kd/main/scripts/install.sh -o install-kd.sh
+        bash install-kd.sh
+    fi
+    "$kd" --version
+    if ! grep -qxF '(( $+commands[kd] )) && source <(kd --completion zsh)' "$HOME/.zshrc"; then
+        cat <<'EOF' >> "$HOME/.zshrc"
+
+# kd
+(( $+commands[kd] )) && source <(kd --completion zsh)
+EOF
+    fi
+}
+
+install_desktop_shell() {
+    install_packages wl-clipboard file
+    local name
+    for name in fzf-preview.sh github-contrib; do
+        install -Dm755 "$DOT_DIR/.local/bin/$name" "$HOME/.local/bin/$name"
+    done
+    if ! grep -qxF '# GitHub Contributions' "$HOME/.zshrc"; then
+        cat <<'EOF' >> "$HOME/.zshrc"
+
+# GitHub Contributions
+contrib() {
+    local GITHUB_USER="lizuojun04"
+    local GITHUB_TOKEN
+    [[ -r "$HOME/Person/key/github" ]] || return 1
+    GITHUB_TOKEN="$(< "$HOME/Person/key/github")"
+    export GITHUB_USER GITHUB_TOKEN
+    python3 -B "$HOME/.local/bin/github-contrib" "$@"
+}
+() {
+    [[ -o interactive ]] || return
+    local cache_dir="$HOME/.cache/github-contrib"
+    local today="$(date +%Y-%m-%d)"
+    local marker="$cache_dir/last-shown"
+    mkdir -p "$cache_dir" || return 1
+    if [[ ! -f "$marker" || "$(< "$marker")" != "$today" ]]; then
+        if contrib; then
+            print -r -- "$today" > "$marker"
+        fi
+    fi
+}
+EOF
+    fi
+    if ! grep -Eq '^(function +)?cpic\(\) *\{' "$HOME/.zshrc"; then
+        cat <<'EOF' >> "$HOME/.zshrc"
+
+cpic() {
+    if [[ -z $1 ]]; then
+        print -u2 'Usage: cpic <filename without extension>'
+        return 1
+    fi
+    setopt localoptions pipefail
+    wl-paste -t image/png | convert - "$1.png" && print 'success'
+}
+EOF
+    fi
+    if ! grep -q '^alias fzfp=' "$HOME/.zshrc"; then
+        cat <<'EOF' >> "$HOME/.zshrc"
+
+alias fzfp="fzf --style full --preview 'fzf-preview.sh {}' --bind 'focus:transform-header:file --brief {}'"
+EOF
+    fi
+}
+
 install_desktop() {
     run_step hyprland install_hyprland
     run_step satty install_satty
+    run_step kd install_kd
+    run_step desktop-shell install_desktop_shell
 }

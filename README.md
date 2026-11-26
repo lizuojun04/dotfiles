@@ -1,3 +1,40 @@
+# clashpt
+
+**直接从 GitHub 下载**
+
+```sh
+release=https://github.com/lizuojun04/clashpt/releases/download/pc-v0.1.1
+pkg=clashpt-pc-v0.1.1-linux-x86_64-offline.tar.gz
+curl -fL --retry 3 --connect-timeout 60 -O "$release/$pkg" &&
+  curl -fL --retry 3 --connect-timeout 60 -O "$release/SHA256SUMS"
+```
+
+**国内网络通过网关加速下载**
+
+直连 GitHub 较慢时，可以通过 `gh-proxy.org` 下载同一版本的两个文件。`--noproxy '*'` 让 curl 直连网关，即使终端里设置了本地代理也能使用。
+
+```sh
+GH_PROXY=https://gh-proxy.org
+release=https://github.com/lizuojun04/clashpt/releases/download/pc-v0.1.1
+pkg=clashpt-pc-v0.1.1-linux-x86_64-offline.tar.gz
+curl --noproxy '*' -fL --progress-bar --retry 3 --connect-timeout 60 -o "$pkg" "$GH_PROXY/$release/$pkg" &&
+  curl --noproxy '*' -fL --progress-bar --retry 3 --connect-timeout 60 -o SHA256SUMS "$GH_PROXY/$release/SHA256SUMS"
+```
+
+**校验并安装**
+
+如果目标电脑网络较慢，可通过 `scp` 将这两个文件传到目标电脑的同一目录。在该目录校验、解压并安装：
+
+```sh
+sha256sum -c SHA256SUMS &&
+  tar -xzf clashpt-pc-v0.1.1-linux-x86_64-offline.tar.gz &&
+  sh clashpt-pc-v0.1.1-linux-x86_64-offline/install.sh
+```
+
+---
+
+# 其他软件
+
 安装入口已拆分为 `install.sh` + `scripts/install/`，完整说明见 [安装说明](docs/install.md)。
 
 ```sh
@@ -5,7 +42,7 @@
 bash install.sh --profile server --sudo
 bash install.sh --profile server --no-sudo
 
-# 本地 Ubuntu 24.04：公共工具 + Hyprland 源码编译 + satty 二进制
+# 本地 Ubuntu 24.04：公共工具 + Hyprland、satty、kd 和桌面 Zsh 工具
 bash install.sh --profile desktop --sudo
 
 # 只查看计划

@@ -1,6 +1,12 @@
 #!/bin/zsh
 
 # 还有在 .bashrc 中 fzf, zoxide
+for asset in .local/bin/fzf-preview.sh .local/bin/github-contrib; do
+    if [[ -f "$HOME/$asset" ]]; then
+        mkdir -p "./${asset:h}" && cp -p "$HOME/$asset" "./$asset" || exit 1
+    fi
+done
+
 echo fzf
 cp -r ~/.config/fzf     ./.config/
 echo hypr

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# server = 公共工具；desktop = 公共工具 + Hyprland、satty。
+# server = 公共工具；desktop = 公共工具 + Hyprland、satty、kd 和桌面 Shell 工具。
 set -o pipefail
 DOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE=server
@@ -24,7 +24,7 @@ source "$DOT_DIR/scripts/install/desktop.sh"
 print_help() {
     cat <<'EOF'
 Usage: bash install.sh [options]
-  --profile server|desktop  默认 server；desktop 额外安装 Hyprland、satty
+  --profile server|desktop  默认 server；desktop 额外安装 Hyprland、satty、kd 和桌面 Shell 工具
   --sudo                    允许安装系统依赖（需要 sudo 或 root）
   --no-sudo                 只安装用户目录工具，缺失依赖时跳过（默认）
   --base PATH               可选持久化目录，必须已存在且可写

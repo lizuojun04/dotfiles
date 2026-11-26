@@ -434,4 +434,5 @@ install_cli() {
     run_step bat install_bat
     run_step lazygit install_lazygit
     run_step yazi install_yazi
+    run_step dust install_dust
 }
