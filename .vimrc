@@ -65,6 +65,9 @@ nnoremap <silent> <Leader>S :wall<CR>
 " 打开文件浏览器
 nnoremap <silent> <Leader>e :Ex<CR>
 
+" 清空搜索
+nnoremap <silent> <Leader>l :nohlsearch<CR>
+
 nnoremap <silent> <Leader>j :bn<CR>
 nnoremap <silent> <Leader>k :bp<CR>
 

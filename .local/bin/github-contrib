@@ -69,7 +69,7 @@ def get_data(user, token, cache, ttl):
             pass
     return None, False
 
-def render(calendar, user, ascii_mode=False):
+def render(calendar, user, ascii_mode=False, stale=False):
     weeks = calendar['weeks']
     columns = shutil.get_terminal_size((110, 24)).columns
     # 5 spaces for labels; 2 terminal cells per day.
@@ -80,7 +80,7 @@ def render(calendar, user, ascii_mode=False):
     symbol = '[]' if ascii_mode else '■ '
     def cell(level):
         color = COLORS[level]
-        return (fg(color) + symbol + reset) if ansi else symbol
+        return (fg(color) + symbol + reset) if ansi else f'{level} '
     first_days = [dt.date.fromisoformat(w['contributionDays'][0]['date']) for w in weeks]
     months = ['  '] * len(weeks)
     last_month = None
@@ -98,7 +98,8 @@ def render(calendar, user, ascii_mode=False):
             else:
                 months[i] = label[:2]
             last_month = m
-    print(f'{fg(FG) if ansi else ""}{user} · {calendar["totalContributions"]} contributions in the last year{reset}')
+    source = ' (cached)' if stale else ''
+    print(f'{fg(FG) if ansi else ""}{user}{source} · {calendar["totalContributions"]} contributions in the last year{reset}')
     print('     ' + ''.join(months))
     by_week = [{dt.date.fromisoformat(d['date']).weekday(): LEVELS[d['contributionLevel']]
                 for d in w['contributionDays']} for w in weeks]
@@ -121,10 +122,8 @@ def main():
     calendar, stale = get_data(args.user, os.environ.get('GITHUB_TOKEN'), cache, args.ttl)
     if calendar is None:
         print('GitHub contributions: no data (set GITHUB_TOKEN to a GitHub token).', file=sys.stderr)
-        return 0
-    render(calendar, args.user, args.ascii)
-    if stale:
-        print('(offline cache)')
+        return 1
+    render(calendar, args.user, args.ascii, stale=stale)
     return 0
 
 if __name__ == '__main__':

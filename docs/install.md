@@ -27,7 +27,7 @@ bash install.sh --profile desktop --sudo
 
 kd 使用 [lizuojun04/kd 的安装脚本](https://github.com/lizuojun04/kd/blob/main/scripts/install.sh)，下载该 fork 的最新 release 到 `~/.local/bin/kd`。本机已有支持 Zsh 补全的 kd 时跳过下载。
 
-Hyprland 配置按原有流程另行同步。使用仓库的 `.config/hypr/` 后可按 **Super + Shift + K** 打开 kd 浮窗。
+Hyprland 配置按原有流程另行同步。使用仓库的 `.config/hypr/` 后可按 **Super + Shift + K** 打开 kd 浮窗。 目录、PDF、图片和视频的打开方式见 [Yazi 与默认应用](default-apps.md)。
 
 公共工具保留原脚本的版本：kitty、oh-my-zsh、Neovim、tree-sitter、utftex、
 nvm/Node 24、fzf、ripgrep、zoxide、opencode、Codex、bat、lazygit、yazi。
