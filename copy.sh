@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # 还有在 .bashrc 中 fzf, zoxide
-for asset in .local/bin/fzf-preview.sh .local/bin/github-contrib; do
+for asset in .local/bin/fzf-preview.sh .local/bin/github-contrib .config/xdg-desktop-portal-termfilechooser/config; do
     if [[ -f "$HOME/$asset" ]]; then
         mkdir -p "./${asset%/*}" && cp -p "$HOME/$asset" "./$asset" || exit 1
     fi

@@ -84,7 +84,7 @@ print_plan() {
     print_info "公共工具：kitty oh-my-zsh neovim tree-sitter utftex"
     print_info "公共工具：nvm/node24 fzf ripgrep zoxide opencode codex bat lazygit yazi"
     if [ "$PROFILE" = desktop ]; then
-        print_info "桌面额外应用：Hyprland satty kd fzfp github-contrib cpic"
+        print_info "桌面额外应用：Hyprland satty xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-termfilechooser kd fzfp github-contrib cpic"
         print_info "Hyprland：$HYPRLAND_REF 官方源码编译（已安装则跳过）"
         print_info "Hyprland 编译依赖：GCC 15.2 源码构建、独立 venv 中的 CMake/Meson、Wayland、libinput、libxkbcommon、xcb-util-errors、Hypr 配套库"
         print_info "satty：$SATTY_VERSION 官方 release 二进制（已安装则跳过）"

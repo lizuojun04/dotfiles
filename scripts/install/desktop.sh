@@ -283,9 +283,25 @@ EOF
     fi
 }
 
+install_filechooser_portal() {
+    install_packages xdg-desktop-portal xdg-desktop-portal-gtk libinih-dev libsystemd-dev \
+        meson ninja-build pkg-config
+    local backend=xdg-desktop-portal-termfilechooser
+    clone_source "https://github.com/hunkyburrito/$backend.git" \
+        ed89c164c28f353d636a8ac68c7e35ce37f882bd "$backend"
+    sed -i 's/3) Open the file\./3) Press Enter to save the file./' "$backend/src/filechooser/filechooser.c"
+    meson setup build "$backend" --prefix=/usr/local -Dman-pages=disabled
+    meson compile -C build
+    "${SUDO[@]}" meson install -C build --no-rebuild
+    # Ubuntu's portal service looks for backend descriptors in /usr/share.
+    "${SUDO[@]}" ln -sfn /usr/local/share/xdg-desktop-portal/portals/termfilechooser.portal \
+        /usr/share/xdg-desktop-portal/portals/termfilechooser.portal
+}
+
 install_desktop() {
     run_step hyprland install_hyprland
     run_step satty install_satty
+    run_step filechooser-portal install_filechooser_portal
     run_step kd install_kd
     run_step desktop-shell install_desktop_shell
 }
