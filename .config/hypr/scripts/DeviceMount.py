@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-"""Pick an MTP volume and open it in Yazi."""
+#!/usr/bin/python3
+"""Mount USB storage and MTP devices and open them in Yazi."""
 
 import os
 import re
@@ -7,6 +7,58 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from typing import NamedTuple
+
+import dbus
+
+
+class UsbVolume(NamedTuple):
+    device: str
+    uuid: str
+
+
+def usb_volumes():
+    service = "org.freedesktop.UDisks2"
+    manager = dbus.SystemBus().get_object(service, "/org/freedesktop/UDisks2")
+    objects = manager.GetManagedObjects(
+        dbus_interface="org.freedesktop.DBus.ObjectManager", byte_arrays=True
+    )
+    volumes = {}
+    for interfaces in objects.values():
+        filesystem = interfaces.get(service + ".Filesystem")
+        block = interfaces.get(service + ".Block")
+        if filesystem is None or not block or block["HintIgnore"] or block["HintSystem"]:
+            continue
+        drive = objects.get(block["Drive"], {}).get(service + ".Drive", {})
+        if drive.get("ConnectionBus") != "usb" or block["IdUsage"] != "filesystem":
+            continue
+        device = os.fsdecode(block["Device"].rstrip(b"\0"))
+        volume = UsbVolume(device, str(block["IdUUID"]))
+        label = block["IdLabel"] or drive.get("Model") or "USB storage"
+        label = " ".join(label.split())
+        name = f"{label} ({block['Size'] / 2**30:.1f} GiB, {block['IdType']}, {device})"
+        paths = filesystem["MountPoints"]
+        volumes[volume] = (name, os.fsdecode(paths[0].rstrip(b"\0")) if paths else None)
+    return volumes
+
+
+def usb_mountpoint(volume):
+    record = usb_volumes().get(volume)
+    if record is None:
+        raise RuntimeError("USB volume disconnected or replaced. Refresh the device list.")
+    return record[1]
+
+
+def set_usb_mounted(volume, mounted):
+    if bool(usb_mountpoint(volume)) == mounted:
+        return
+    action = "mount" if mounted else "unmount"
+    result = subprocess.run(
+        ["udisksctl", action, "-b", volume.device], capture_output=True, text=True,
+        env={**os.environ, "LC_ALL": "C.UTF-8", "LANGUAGE": "C"},
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or f"USB {action} failed.")
 
 
 def gio(*args, timeout=15):
@@ -37,6 +89,8 @@ def phone_is_mounted(path):
 
 
 def mount_device(uri):
+    if isinstance(uri, UsbVolume):
+        return set_usb_mounted(uri, True)
     path = phone_mountpoint(uri)
     if path is None:
         gio("mount", uri, timeout=90)
@@ -61,6 +115,8 @@ def mount_device(uri):
 
 
 def unmount_device(uri):
+    if isinstance(uri, UsbVolume):
+        return set_usb_mounted(uri, False)
     path = phone_mountpoint(uri)
     if path and phone_is_mounted(path):
         result = subprocess.run(["fusermount3", "-u", str(path)], capture_output=True, text=True)
@@ -70,7 +126,7 @@ def unmount_device(uri):
         gio("mount", "-u", uri, timeout=90)
 
 
-def devices():
+def mtp_devices():
     volumes = {}
     mounted = set()
     name = None
@@ -92,6 +148,11 @@ def devices():
 
 
 def storage_path(uri):
+    if isinstance(uri, UsbVolume):
+        path = usb_mountpoint(uri)
+        if path is None:
+            raise RuntimeError("USB volume is no longer mounted.")
+        return path
     local = phone_mountpoint(uri)
     if local and phone_is_mounted(local):
         path = str(local)
@@ -114,20 +175,26 @@ def main():
     selected_uri = None
     while True:
         actions = {}
+        volumes = []
         try:
-            volumes = list(devices())
-            volumes.sort(key=lambda volume: volume[1] != selected_uri)
-            names = [name for name, _, _ in volumes]
-            for name, uri, mounted in volumes:
-                if names.count(name) > 1:
-                    name = f"{name} ({uri})"
-                if mounted:
-                    actions[f"{name}  |  Mounted"] = ("open", uri)
-                else:
-                    actions[f"{name}  |  Not mounted"] = ("mount", uri)
+            for volume, (name, path) in usb_volumes().items():
+                volumes.append((name, volume, bool(path)))
+        except dbus.DBusException as error:
+            status = f"USB storage unavailable: {error}"
+        try:
+            volumes.extend(mtp_devices())
         except (RuntimeError, OSError) as error:
             status = str(error)
-        header = status or ("Select a device" if actions else "No MTP devices. Unlock your phone and select File transfer.")
+        volumes.sort(key=lambda volume: volume[1] != selected_uri)
+        names = [name for name, _, _ in volumes]
+        for name, uri, mounted in volumes:
+            if names.count(name) > 1:
+                name = f"{name} ({uri})"
+            if mounted:
+                actions[f"{name}  |  Mounted"] = ("open", uri)
+            else:
+                actions[f"{name}  |  Not mounted"] = ("mount", uri)
+        header = status or ("Select a device" if actions else "No USB storage or MTP devices found.")
         actions["Refresh devices"] = ("refresh", None)
         result = subprocess.run(
             ["bash", "-c",
@@ -162,7 +229,7 @@ def main():
                 continue
             print("Opening storage...", flush=True)
             os.execlp("yazi", "yazi", storage_path(uri))
-        except (RuntimeError, OSError) as error:
+        except (RuntimeError, OSError, dbus.DBusException) as error:
             status = f"{error}\nSelect a device to retry."
 
 
