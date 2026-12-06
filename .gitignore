@@ -2,3 +2,5 @@
 !**/Pear_Tree.conf
 
 __pycache__/
+
+*.log
