@@ -60,11 +60,11 @@ gzip 等基础命令；缺少基础命令时在下载前退出。缺少 zsh 会�
 | 组件 | 版本 | 安装位置 |
 | --- | --- | --- |
 | [Neovim](https://github.com/neovim/neovim/releases/tag/v0.13.0) | 0.13.0 | `~/.local/opt/nvim`，`~/.local/bin/nvim` 软链接到 `../opt/nvim/bin/nvim` |
-| [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/releases/tag/v0.27.2) | 0.27.2 | `~/.local/bin/tree-sitter` |
+| [Tree-sitter CLI](https://github.com/lizuojun04/tree-sitter/releases/tag/cli-v0.27.2) | 0.27.2 | `~/.local/bin/tree-sitter` |
 | [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter/tree/194492ac65136f5ad94e1815624cc8c2c59851c1) | `main` 固定到 `194492ac` | 由 lazy.nvim 管理，解析器安装到 `~/.local/share/nvim/site` |
 
-1. 先准备 `sha256sum`、C 编译器和 `make`。Ubuntu 22.04 上官方 CLI 会报告 glibc 版本警告，请提前准备 [Rust 工具链](https://rustup.rs/)（Rust 1.90+ 和 Cargo）。若官方 CLI 无法正常运行，安装器用 `cargo install --locked` 编译同一版本。缺少编译工具时会跳过该项，补齐后重新执行即可。`--use-mirror` 不代理 crates.io。
-2. 按上文选择 profile 运行 `install.sh`。Neovim 使用 Linux x86_64 的 tar.gz 包，无需 FUSE。安装器移除自己曾经写入的 AppRun 别名和旧 EDITOR，保留其他编辑器设置。旧的 `~/.local/bin/nvim_app` 目录不会被自动删除。
+1. 准备 `sha256sum`，以及编译解析器所需的 C 编译器和 `make`。安装器从 `lizuojun04/tree-sitter` 的 Release 下载在 Ubuntu 22.04 上编译的 Linux x86_64 可执行文件，校验 SHA-256 后安装。Ubuntu 22.04 和 24.04 可共用这份文件，无需安装 Rust。
+2. 按上文选择 profile 运行 `install.sh`。Neovim 使用 Linux x86_64 的 tar.gz 包，无需 FUSE。Neovim 安装步骤只安装程序并创建软链接，保留现有的别名和 `EDITOR` 设置。
 3. 确认仓库的 [Neovim 配置](../.config/nvim/) 已部署到 `~/.config/nvim`。`install.sh` 只安装工具，配置由 `setup.sh` 或手动同步。新机器上还没有该目录时，可以在仓库根目录执行以下命令。
 
 ```bash
@@ -74,7 +74,7 @@ if [ ! -e "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
 fi
 ```
 
-打开新的 Zsh 或执行 `exec zsh` 清除当前会话里的旧别名，再检查版本。
+如果有指向旧版本的 `nvim` 别名或 `EDITOR` 设置，请手动调整。打开新的 Zsh 或执行 `exec zsh`，再检查版本。
 
 ```bash
 nvim --version
@@ -86,7 +86,7 @@ nvim docs/install.md
 `:checkhealth nvim-treesitter render-markdown`，确认本文的 Bash 代码块高亮正常。
 Verilog 和 SystemVerilog 共用 `systemverilog` 解析器。
 
-升级时同步核对 `scripts/install/cli.sh` 中的版本和校验值。插件提交固定在
+升级 CLI 时，先在 fork 中发布标签为 `cli-v<版本号>` 的 Release，上传 `tree-sitter-linux-x86_64`，再更新 `scripts/install/cli.sh` 中的 `TREE_SITTER_VERSION` 和 `TREE_SITTER_SHA256`。插件提交固定在
 [`nvim-treesitter.lua`](../.config/nvim/lua/plugins/nvim-treesitter.lua)，
 修改 `commit` 后执行 `:Lazy update nvim-treesitter` 和 `:TSUpdate`，验证通过后连同 `lazy-lock.json` 一起提交。
 
@@ -151,7 +151,7 @@ bash tests/install.sh
 ```
 
 测试验证参数和权限分支、dry-run、失败后继续执行、依赖跳过、目录冲突保护、
-镜像、Neovim 旧别名迁移、CLI 编译分支、重复安装和桌面启动包装器。离线测试仅使用临时目录和模拟安装包。
+镜像、Neovim 安装时保留 Shell 配置、Tree-sitter 下载地址和升级、重复安装及桌面启动包装器。离线测试仅使用临时目录和模拟安装包。
 本次重构没有在干净的 Ubuntu 24.04 上完整执行 Hyprland 编译，也未验证图形会话；
 需要在目标机器实际安装后完成这部分验证。出现错误时按保留日志定位依赖或编译问题。
 

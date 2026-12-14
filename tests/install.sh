@@ -68,18 +68,11 @@ if persist_directory "$test_dir/source-two"; then fail "覆盖了冲突目录"; 
     [ "$GIT_CONFIG_VALUE_1" = https://github.com/ ] || fail "镜像未设置"
 )
 
-# 使用离线测试包模拟旧版升级、重复安装和 glibc 警告。
+# 使用离线测试包模拟旧版升级和重复安装。
 (
     export HOME="$test_dir/home"
     mkdir -p "$HOME/.local/bin" "$test_dir/editors"
     cd "$test_dir/editors"
-    cat > "$HOME/zshrc" <<'ZSH'
-alias nvim='$HOME/.local/bin/nvim_app/AppRun'
-alias nvim='$HOME/.local/bin/nvim_app/AppRun'
-export EDITOR="$HOME/.local/bin/nvim_app/AppRun"
-alias keep='true'
-ZSH
-    ln -s zshrc "$HOME/.zshrc"
     fake_binary() {
         printf '#!/bin/sh\necho "%s"\n' "$2" > "$1"
         chmod +x "$1"
@@ -92,37 +85,33 @@ ZSH
     fi
     [ -f bad.gz ]
 
+    fake_binary tree-sitter-linux-x86_64 "tree-sitter $TREE_SITTER_VERSION"
+    TREE_SITTER_SHA256=$(sha256sum tree-sitter-linux-x86_64 | cut -d' ' -f1)
     download_release() {
         case "$2" in
             nvim-*.tar.gz)
                 mkdir -p package/nvim-linux-x86_64/bin
                 fake_binary package/nvim-linux-x86_64/bin/nvim "NVIM v$NVIM_VERSION"
                 tar -czf "$2" -C package nvim-linux-x86_64 ;;
-            tree-sitter-*.gz)
-                printf '#!/bin/sh\necho "glibc warning" >&2\necho "tree-sitter %s"\n' "$TREE_SITTER_VERSION" | gzip > "$2" ;;
+            tree-sitter)
+                [[ "$1" = "https://github.com/lizuojun04/tree-sitter/releases/download/cli-v$TREE_SITTER_VERSION/tree-sitter-linux-x86_64" ]] || fail "Tree-sitter 下载地址错误"
+                [[ "$3" = "$TREE_SITTER_SHA256" ]] || fail "Tree-sitter 校验值错误"
+                cp tree-sitter-linux-x86_64 "$2"
+                chmod 644 "$2" ;;
             *) fail "意外下载 $1" ;;
         esac
     }
-    cargo() {
-        [[ " $* " == *" --locked --version =$TREE_SITTER_VERSION "* ]] || fail "Cargo 版本未固定"
-        mkdir -p build/bin
-        fake_binary build/bin/tree-sitter "tree-sitter $TREE_SITTER_VERSION"
-        touch built
-    }
-    rustc() { :; }
-    cc() { :; }
     install_nvim
+    [ ! -e "$HOME/.zshrc" ] || fail "安装 Neovim 时创建了 .zshrc"
     install_treesitter
-    [ -e built ] || fail "未处理 CLI 运行库警告"
-    [ -L "$HOME/.zshrc" ] || fail "破坏了 .zshrc 软链接"
     [ "$(readlink "$HOME/.local/bin/nvim")" = ../opt/nvim/bin/nvim ]
-    tree_sitter_version_ok "$HOME/.local/bin/tree-sitter"
+    cmp -s tree-sitter-linux-x86_64 "$HOME/.local/bin/tree-sitter" || fail "Tree-sitter 未升级"
     download_release() { fail "重复安装不应下载"; }
+    printf '%s\n' 'alias nvim=/opt/editor' 'export EDITOR=vim' > zshrc.original
+    cp zshrc.original "$HOME/.zshrc"
     install_nvim
+    cmp -s zshrc.original "$HOME/.zshrc" || fail "重装 Neovim 时修改了 .zshrc"
     install_treesitter
-    if grep -q nvim_app "$HOME/.zshrc"; then fail "残留 AppRun"; fi
-    [ "$(grep -c '^export EDITOR=' "$HOME/.zshrc")" -eq 1 ]
-    grep -q '^alias keep=' "$HOME/.zshrc"
     ln -sfn /usr/bin/true "$HOME/.local/bin/nvim"
     if install_nvim; then fail "覆盖了其他 Neovim 入口"; fi
     [ "$(readlink "$HOME/.local/bin/nvim")" = /usr/bin/true ]
