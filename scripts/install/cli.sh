@@ -77,47 +77,98 @@ configure_shell_path() {
     fi
 }
 
-install_nvim() {
-    # 下载并安装 nvim
-    if ! [ -f "$HOME/.local/bin/nvim_app/AppRun" ] && ! command -v nvim &> /dev/null; then
-        print_info "install nvim ---------------------------------------------------"
-        if ! [ -e "./nvim-linux-x86_64.appimage" ]; then
-            curl -fL -O ${GITHUB_PREFIX}https://github.com/neovim/neovim/releases/download/v0.11.7/nvim-linux-x86_64.appimage
-        fi
-        chmod +x nvim-linux-x86_64.appimage
-        ./nvim-linux-x86_64.appimage --appimage-extract
-        ./squashfs-root/AppRun --version > /dev/null
-        mv squashfs-root "$HOME/.local/bin/nvim_app"
-        cat << 'EOF' >> "$HOME/.zshrc"
-alias nvim='$HOME/.local/bin/nvim_app/AppRun'
-export EDITOR="$HOME/.local/bin/nvim_app/AppRun"
+NVIM_VERSION=0.13.0
+TREE_SITTER_VERSION=0.27.2
 
-EOF
-        rm -rf nvim-linux-x86_64.appimage
-    else
-        print_success "nvim installed"
+download_release() {
+    local url="$1" file="$2" sha256="$3"
+    require_tools sha256sum
+    curl -fL --retry 3 -o "$file" "${GITHUB_PREFIX}$url"
+    printf '%s  %s\n' "$sha256" "$file" | sha256sum -c -
+}
+
+configure_nvim_editor() {
+    local rc="$HOME/.zshrc"
+    # 只移除旧安装器写入的 AppRun 设置，保留用户自己的 EDITOR 和软链接。
+    [ -e "$rc" ] || touch "$rc"
+    if grep -qF 'nvim_app/AppRun' "$rc"; then
+        sed -i --follow-symlinks \
+            -e "\\|^alias nvim='\$HOME/\\.local/bin/nvim_app/AppRun'\$|d" \
+            -e '\|^export EDITOR="$HOME/\.local/bin/nvim_app/AppRun"$|d' "$rc"
+    fi
+    if ! grep -Eq '^(export +)?EDITOR=' "$rc"; then
+        printf '%s\n' 'export EDITOR="$HOME/.local/bin/nvim"' >> "$rc"
     fi
 }
 
-install_treesitter() {
-    # 下载并安装 tree-sitter
-    if ! command -v tree-sitter &> /dev/null; then
-        print_info "install tree-sitter ---------------------------------------------------"
-        if ! [ -e "./tree-sitter-linux-x64.gz" ]; then
-            curl -fL -O ${GITHUB_PREFIX}https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/tree-sitter-linux-x64.gz
-        fi
-        if command -v gzip &> /dev/null; then
-            gzip -d tree-sitter-linux-x64.gz
-            chmod +x tree-sitter-linux-x64
-            ./tree-sitter-linux-x64 --version
-            mv tree-sitter-linux-x64 "$HOME/.local/bin/tree-sitter"
-            rm -rf tree-sitter-linux-x64.gz
-        else
-            print_error "gzip not found, please install gzip first"
-        fi
-    else
-        print_success "tree-sitter installed"
+install_nvim() {
+    local target="$HOME/.local/opt/nvim" link="$HOME/.local/bin/nvim"
+    local archive=nvim-linux-x86_64.tar.gz version stage
+    if [[ -e "$link" || -L "$link" ]] && [[ "$(readlink "$link")" != ../opt/nvim/bin/nvim ]]; then
+        print_error "已有其他 Neovim 入口，未覆盖：$link"
+        return 1
     fi
+    if [[ -L "$target" || ( -e "$target" && ! -x "$target/bin/nvim" ) ]]; then
+        print_error "安装目录冲突，未覆盖：$target"
+        return 1
+    fi
+    if ! version=$("$target/bin/nvim" --version 2>/dev/null) || [[ ${version%%$'\n'*} != "NVIM v$NVIM_VERSION" ]]; then
+        if [ -d "$target" ] && [ ! -L "$link" ]; then
+            print_error "已有独立安装，未覆盖：$target"
+            return 1
+        fi
+        download_release "https://github.com/neovim/neovim/releases/download/v$NVIM_VERSION/$archive" \
+            "$archive" c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+        mkdir -p "$HOME/.local/opt"
+        stage=$(mktemp -d "$HOME/.local/opt/.nvim.XXXXXXXX")
+        if ! tar -xzf "$archive" -C "$stage" ||
+           ! "$stage/nvim-linux-x86_64/bin/nvim" --clean --headless +qa; then
+            rm -r -- "$stage"
+            return 1
+        fi
+        if [ -d "$target" ]; then
+            mv "$target" "$stage/previous"
+        fi
+        if ! mv -T "$stage/nvim-linux-x86_64" "$target"; then
+            [ ! -d "$stage/previous" ] || mv "$stage/previous" "$target"
+            return 1
+        fi
+        rm -r -- "$stage"
+    fi
+    [ -L "$link" ] || ln -sT ../opt/nvim/bin/nvim "$link"
+    "$link" --version
+    configure_nvim_editor
+}
+
+tree_sitter_version_ok() {
+    local output
+    # 部分 glibc 版本下程序返回 0，但会先打印动态链接器警告。
+    output=$("$1" --version 2>&1) && [[ "$output " == "tree-sitter $TREE_SITTER_VERSION "* ]]
+}
+
+install_treesitter() {
+    local target="$HOME/.local/bin/tree-sitter" archive=tree-sitter-linux-x64.gz
+    if tree_sitter_version_ok "$target"; then
+        "$target" --version
+        return
+    fi
+    download_release "https://github.com/tree-sitter/tree-sitter/releases/download/v$TREE_SITTER_VERSION/$archive" \
+        "$archive" 7ed56d152c52437397b9fcaa43cf341f49933cecc1ca291843f0d347c6e2cb3a
+    gzip -dc "$archive" > tree-sitter
+    chmod +x tree-sitter
+    if ! tree_sitter_version_ok ./tree-sitter; then
+        print_info "官方二进制与当前运行库不匹配，使用 Cargo 编译 tree-sitter $TREE_SITTER_VERSION"
+        export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+        require_tools cargo rustc cc
+        cargo install --locked --version "=$TREE_SITTER_VERSION" --root "$PWD/build" tree-sitter-cli
+        mv build/bin/tree-sitter ./tree-sitter
+        if ! tree_sitter_version_ok ./tree-sitter; then
+            print_error "tree-sitter $TREE_SITTER_VERSION 验证失败"
+            return 1
+        fi
+    fi
+    mv -fT ./tree-sitter "$target"
+    "$target" --version
 }
 
 install_utftex() {

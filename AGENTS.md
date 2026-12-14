@@ -4,7 +4,7 @@ Owner: `lizuojun`. Personal dotfiles backup + server bootstrap. Focus on Linux (
 
 ## Repo structure
 
-- `/install.sh` — bootstrap script: installs kitty, oh-my-zsh, nvim (AppImage), tree-sitter, nvm/node 24, fzf, ripgrep, zoxide, bat, lazygit, opencode. Supports `--use-mirror` (gh-proxy.com prefix).
+- `/install.sh` — bootstrap script: installs kitty, oh-my-zsh, Neovim 0.13.0 (tar.gz), Tree-sitter CLI 0.27.2, nvm/node 24, fzf, ripgrep, zoxide, bat, lazygit, opencode. Supports `--use-mirror` (gh-proxy.com prefix).
 - `/setup.sh` — symlinks `$HOME/{.tmux.conf,.config,.cache,.local,Codespace}` to persistent storage at `$BASE`. Run after `new_user.sh`.
 - `/new_user.sh` — creates user + sudo + chowns `$BASE`. Run as root.
 - `/copy.sh` — syncs current `~/.config/*`, `~/.zshrc`, `~/.bashrc`, `~/.tmux.conf`, theme back into this repo. **This is how configs are saved.**
@@ -43,7 +43,7 @@ bash install.sh                 # install all tools
 - **Prefix**: `M-`` (alt+backtick) for tmux, not C-b. Vi-mode copy mode (`v` to select, `y` to yank).
 - **Proxy**: proxy_on/proxy_off aliases in zshrc, defaults to `127.0.0.1:7890` (HTTP + SOCKS5h).
 - **opencode**: custom provider `yuanyu` pointing at `https://yuanyuaicloud.cn/v1` with model `glm-5.2`. Config in `opencode.json`.
-- **Neovim**: AppImage installed to `~/.local/bin/nvim_app/AppRun`, aliased in zshrc.
+- **Neovim**: The installer links `~/.local/bin/nvim` to `../opt/nvim/bin/nvim`. See [installation notes](docs/install.md#neovim-与-tree-sitter) for the pinned parser setup.
 - **fzf**: full-style preview with `fzf-preview.sh`, bound to zsh.
 - **zoxide**: overrides `cd` — `alias cd='z'`.
 - **yazi**: wrapper function `y()` for cwd tracking.

@@ -15,7 +15,7 @@ return {
             },
         },
         latex = {
-            enabled = false, -- 可按照自己需求来确认是否开启
+            enabled = true, -- 可按照自己需求来确认是否开启
             render_modes = true,
             converter = { 'utftex' },
             highlight = 'RenderMarkdownMath',
@@ -37,7 +37,6 @@ return {
             render_modes = false,
             preset = 'round',
             cell = 'padded',
-            wrap = true,
             cell_offset = function()
                 return 0
             end,

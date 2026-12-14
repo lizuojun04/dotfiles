@@ -22,7 +22,7 @@ export all_proxy=socks5h://127.0.0.1:7890
 alias proxy_off="unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy"
 proxy_on
 
-alias nvim='$HOME/.local/bin/nvim_app/AppRun'
+export EDITOR="$HOME/.local/bin/nvim"
 
 # nvm
 export NVM_DIR="$HOME/.nvm"
@@ -44,8 +44,6 @@ OPENCODE_ENABLE_EXA=1
 export PATH=$HOME/.opencode/bin:$PATH
 
 alias lg="lazygit"
-
-alias nvim='$HOME/.local/bin/nvim_app/AppRun'
 
 # zoxide
 eval "$(zoxide init zsh)"

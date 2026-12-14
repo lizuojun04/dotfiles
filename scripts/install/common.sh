@@ -81,7 +81,7 @@ print_plan() {
         print_info "不调用 sudo，不安装系统包；按已有依赖安装用户目录工具"
         print_info "检查系统工具：timg、ImageMagick、rsvg-convert、bubblewrap"
     fi
-    print_info "公共工具：kitty oh-my-zsh neovim tree-sitter utftex"
+    print_info "公共工具：kitty oh-my-zsh neovim $NVIM_VERSION tree-sitter $TREE_SITTER_VERSION utftex"
     print_info "公共工具：nvm/node24 fzf ripgrep zoxide opencode codex bat lazygit yazi"
     if [ "$PROFILE" = desktop ]; then
         print_info "桌面额外应用：Hyprland satty xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-termfilechooser kd fzfp github-contrib cpic"

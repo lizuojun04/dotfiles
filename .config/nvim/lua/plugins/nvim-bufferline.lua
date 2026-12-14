@@ -1,6 +1,7 @@
 local M = {
     'akinsho/bufferline.nvim',
-    version = "*",
+    -- 上游 PR #1051 使用 vim.nonnil，正式版合并后可恢复 version = "*"。
+    commit = "2ce76b44f9476ccd9b1a53ca932b86bf425dd9b6",
     dependencies = 'nvim-tree/nvim-web-devicons'
 }
 

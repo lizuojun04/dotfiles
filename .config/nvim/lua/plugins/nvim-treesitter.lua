@@ -1,106 +1,25 @@
--- local M = {
--- 	"nvim-treesitter/nvim-treesitter",
--- 	build = ":TSUpdate",
--- }
---
--- function M.config()
---     require('nvim-treesitter.configs').setup({
---         ensure_installed = {
---             "cpp",
---             "python",
---             "verilog",
---             "lua",
---             "asm",
---             "markdown",
---             "markdown_inline",
---             "latex",
---             "html",
---             "css",
---             "scss",
---             "javascript",
---             "typescript",
---             "tsx",
---             "json",
---             "rust"
---         },
---         sync_install = false,
---         auto_install = true,
---         highlight = {
---             enable = true,
---             additional_vim_regex_highlighting = { 'markdown' },
---         }
---     })
--- end
-
--- return M
-
 return {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    -- 已验证 Neovim 0.13.0 和 tree-sitter CLI 0.27.2，升级时同步检查解析器。
+    commit = "194492ac65136f5ad94e1815624cc8c2c59851c1",
+    lazy = false,
     build = ":TSUpdate",
-    version = "v0.10.0",
-    event = { "BufReadPost", "BufNewFile" },
     config = function()
-        local configs = require("nvim-treesitter.configs")
+        require("nvim-treesitter").install({
+            "asm", "bash", "cpp", "css", "html", "javascript", "json", "latex", "lua",
+            "markdown", "markdown_inline", "python", "rust", "scss", "systemverilog",
+            "tsx", "typescript", "yaml",
+        })
 
-        configs.setup({
-            ensure_installed = {
-                "cpp",
-                "python",
-                "verilog",
-                "lua",
-                "asm",
-                "markdown",
-                "markdown_inline",
-                "latex",
-                "html",
-                "css",
-                "scss",
-                "javascript",
-                "typescript",
-                "tsx",
-                "json",
-                "rust",
-                "bash",
-                "yaml"
-            },
-
-            highlight = {
-                enable = true,
-                -- 0.11.x 下建议设为 false，除非你发现某些语言渲染不正常
-                    additional_vim_regex_highlighting = { 'markdown' },
-            },
+        vim.api.nvim_create_autocmd("FileType", {
+            group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
+            callback = function(ev)
+                local lang = vim.treesitter.language.get_lang(ev.match)
+                if lang and not vim.treesitter.highlighter.active[ev.buf] and vim.treesitter.language.add(lang) then
+                    vim.treesitter.start(ev.buf, lang)
+                end
+            end,
         })
     end,
 }
-
--- return {
---     "nvim-treesitter/nvim-treesitter",
---     build = ":TSUpdate",
---     opts = {
---         ensure_installed = {
---             "python",
---             "verilog",
---             "lua",
---             "asm",
---             "markdown",
---             "markdown_inline",
---             "latex",
---             "html",
---             "css",
---             "scss",
---             "javascript",
---             "typescript",
---             "tsx",
---             "json",
---             "rust"
---         },
---         highlight = {
---             enable = true,
---             additional_vim_regex_highlighting = { 'markdown' },
---         },
---         auto_install = true,
---     },
---     config = function(_, opts)
---         require("nvim-treesitter.configs").setup(opts)
---     end
--- }

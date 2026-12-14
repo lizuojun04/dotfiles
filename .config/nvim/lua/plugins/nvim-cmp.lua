@@ -10,7 +10,7 @@ return {
         'hrsh7th/cmp-nvim-lsp',
         'hrsh7th/cmp-buffer',
         'hrsh7th/cmp-path',
-        'L3MON4D3/LuaSnip',             -- 片段引擎
+        { "L3MON4D3/LuaSnip", build = "make install_jsregexp" },  -- 支持片段中的正则转换
         'saadparwaiz1/cmp_luasnip',     -- cmp 与 LuaSnip 的桥梁
         -- 移除了 cmp-cmdline 和 lspkind-nvim (后者因加载问题被移除)
     },

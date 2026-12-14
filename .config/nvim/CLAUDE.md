@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-A single-user Neovim configuration (Lua, `init.lua` entry point) managed by [lazy.nvim](https://github.com/folke/lazy.nvim). Must run on **Neovim 0.10** (the host is Ubuntu 20, where 0.11 is unavailable) — see the LSP section for the 0.10-compatibility constraints that flow from this. There is no test suite, linter, or formatter wired up for the config itself — verification is done by launching `nvim` and exercising the feature.
+A single-user Neovim configuration (Lua, `init.lua` entry point) managed by [lazy.nvim](https://github.com/folke/lazy.nvim). This configuration targets **Neovim 0.13.0** and **Tree-sitter CLI 0.27.2**. Check the pinned commit in `lua/plugins/nvim-treesitter.lua` before upgrading parsers. Verify fenced Markdown blocks with `:checkhealth nvim-treesitter render-markdown` and by opening a Markdown file containing code.
 
 ## Commands
 
-- `nvim` — launch with this config. First launch bootstraps `lazy.nvim` into `stdpath("data")/lazy/` and installs/plugins all enabled specs.
+- `nvim` — launch with this config. First launch bootstraps `lazy.nvim` into `stdpath("data")/lazy/` and installs all enabled specs.
 - Inside nvim:
   - `:Lazy` — plugin manager UI. `:Lazy sync` (update+install+clean), `:Lazy update`, `:Lazy install`, `:Lazy clean`.
   - `:Mason` — install/manage language servers and tools declared in `lua/plugins/nvim-lspconfig.lua` (`ensure_installed`).
@@ -35,7 +35,7 @@ Plugin source is pinned by `lazy-lock.json` (commit hashes per plugin). **Do not
 `lua/launch.lua` defines two **globals**: the table `LAZY_PLUGIN_SPEC` and the function `spec(item)`, which does `table.insert(LAZY_PLUGIN_SPEC, { import = "plugins."..item })`. So each `spec("nvim-foo")` in `init.lua` tells lazy.nvim to import the module `lua/plugins/nvim-foo.lua` as a spec. The list of `spec(...)` calls in `init.lua` **is** the source of truth for which plugins are enabled.
 
 - **Enable a plugin**: add `spec("nvim-<name>")` in `init.lua` (the module `lua/plugins/nvim-<name>.lua` must exist and return a lazy spec).
-- **Disable a plugin**: comment out its `spec(...)` line in `init.lua` (several are already commented out: `nvim-markdown-preview`, `nvim-smear-cursor`, `nvim-mdmath`, `nvim-image`, `nvim-opencode`, `nvim-copilot`). Do **not** delete the spec file — it's kept for re-enabling.
+- **Disable a plugin**: comment out its `spec(...)` line in `init.lua` (several are already commented out: `nvim-markdown-preview`, `nvim-smear-cursor`, `nvim-mdmath`, `nvim-image`, `nvim-alpha-startup`). Do **not** delete the spec file — it's kept for re-enabling.
 - **Add a plugin**: create `lua/plugins/nvim-<name>.lua` returning a lazy spec table, then add the matching `spec(...)` line.
 
 ### Plugin module convention (`lua/plugins/nvim-*.lua`)
@@ -44,11 +44,11 @@ Each file returns a lazy.nvim spec table. Two coexisting styles, both valid (laz
 - Direct: `return { "repo/url", opts = {...}, config = function() ... end }` (e.g. `nvim-cmp`, `nvim-treesitter`, `nvim-toggleterm`, `nvim-lspconfig`).
 - Named local: `local M = {...}; function M.config() ... end; return M` (e.g. `nvim-tokyonight`, `nvim-tree`, `nvim-bufferline`).
 
-A few plugins specify their source as an **SSH GitHub URL** (`git@github.com:owner/repo.git`, e.g. `nvim-tokyonight`, `nvim-markdown-preview`) instead of HTTPS. Installing/clean-reinstalling those requires working GitHub SSH keys on the host; `tokyonight` is the active colorscheme and loads eagerly (`priority = 1000`, `lazy = false`).
+The active colorscheme `tokyonight` loads eagerly over the default HTTPS remote. The optional `nvim-markdown-preview` spec uses GitHub SSH.
 
 ### LSP (`lua/plugins/nvim-lspconfig.lua`)
 
-**Must stay 0.10-compatible.** `vim.lsp.config` / `vim.lsp.enable` are **0.11+** APIs and are `nil` on 0.10 — do NOT use them or migrate to them, or startup will crash. Instead servers are set up with the legacy `require("lspconfig").<server>.setup({...})` API. nvim-lspconfig is pinned to `tag = "v2.0.0"` specifically because v2.0.0 still ships the legacy `configs.lua` module (its header: "only useful for Nvim older than 0.11") — newer tags remove it. `mason-lspconfig.nvim` is on the v2.x line but runs with `automatic_enable = false` (its `automatic_enable` feature calls `vim.lsp.enable` under the hood, which would crash on 0.10); mason only installs the `ensure_installed` servers, and each is enabled manually via `.setup()`. Servers with custom settings (lua_ls, pyright, rust_analyzer, clangd) get explicit `.setup()` blocks; the rest in `ensure_installed` are enabled with defaults via the `for … lspconfig[server].setup({})` loop. (Earlier versions also configured `nil_ls` and `svlangserver`; both are currently commented out.) LSP keymaps (`gd`, `gr`, `<leader>h`, `<leader>rn`, `<leader>d`, `<leader>=`/`<leader>-` for diag nav, etc.) are mapped inside the spec's `config` function, not in `lua/keymaps.lua`. Verify LSP works end-to-end with: `nvim --headless <file> +'lua vim.wait(8000, function() return #vim.lsp.get_clients() > 0 end, 100)' +'lua print(vim.lsp.get_clients()[1].name)' +qa` (expect a server name, not 0).
+Use `vim.lsp.config` and `vim.lsp.enable` for server settings. Mason installs the configured servers and enables them automatically. The LSP spec defines diagnostic navigation with `vim.diagnostic.jump` and the native inlay hint commands `:InlayHintsToggle`, `:InlayHintsEnable`, and `:InlayHintsDisable`. Check attached clients with `:checkhealth vim.lsp` in a source buffer.
 
 ### Other top-level Lua modules
 

@@ -46,8 +46,12 @@ return {
         vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)       -- <space>rn变量重命名
         vim.keymap.set("n", "<leader>aw", vim.lsp.buf.code_action, opts)  -- <space>aw可以在出现警告或错误的地方打开建议的修复方法
         vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts) -- <space>d浮动窗口显示所在行警告或错误信息
-        vim.keymap.set("n", "<leader>-", vim.diagnostic.goto_prev, opts)  -- <space>-跳转到上一处警告或错误的地方
-        vim.keymap.set("n", "<leader>=", vim.diagnostic.goto_next, opts)  -- <space>+跳转到下一处警告或错误的地方
+        vim.keymap.set("n", "<leader>-", function()
+            vim.diagnostic.jump({ count = -1, float = true })
+        end, { desc = "跳转到上一条诊断" })
+        vim.keymap.set("n", "<leader>=", function()
+            vim.diagnostic.jump({ count = 1, float = true })
+        end, { desc = "跳转到下一条诊断" })
 		-- vim.keymap.set({ 'n', 'x' }, '<leader>f', function() vim.lsp.buf.format({ async = true }) end, opts) -- <space>f进行代码格式化
 
 		-- 诊断信息的图标
@@ -62,15 +66,20 @@ return {
 			},
 		})
 
-		-- LSP 支持时启用 Neovim 内置的行内提示
-		vim.api.nvim_create_autocmd("LspAttach", {
-			callback = function(args)
-				local client = vim.lsp.get_client_by_id(args.data.client_id)
-				if client and client:supports_method("textDocument/inlayHint") then
-					vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
-				end
-			end,
-		})
+        -- 使用 Neovim 内置的行内提示，保留原有的开关命令。
+        local hints = vim.lsp.inlay_hint
+        hints.enable(true)
+        vim.api.nvim_create_user_command("InlayHintsToggle", function()
+            local filter = { bufnr = 0 }
+            hints.enable(not hints.is_enabled(filter), filter)
+        end, { desc = "切换当前缓冲区的行内提示" })
+        vim.api.nvim_create_user_command("InlayHintsEnable", function()
+            hints.enable(true)
+        end, { desc = "全局启用行内提示" })
+        vim.api.nvim_create_user_command("InlayHintsDisable", function()
+            hints.enable(false)
+        end, { desc = "全局禁用行内提示" })
+
         local capabilities = vim.lsp.protocol.make_client_capabilities()
         capabilities.offsetEncoding = { "utf-16" }
 

@@ -52,6 +52,8 @@ bash install.sh --profile desktop --sudo --dry-run
 `bash install.sh` 默认采用 `server --no-sudo`。需要持久化时显式传入 `--base /已有目录`。
 安装器不会自动启动 zsh/Codex，也不会自动切换登录 shell。以下为原有初始化流程。
 
+Neovim 0.13.0 与 Tree-sitter CLI 0.27.2 的依赖、升级和验证见 [Neovim 与 Tree-sitter](docs/install.md#neovim-与-tree-sitter)。
+
 安装流程
 ```sh
 # 创建用户，在持久化存储创建个人文件夹
@@ -112,7 +114,6 @@ curl -L -O https://gh-proxy.com/https://github.com/****"
 >      - [x] 按 server/desktop 选择软件
 >      - [x] 输出安装汇总信息
 >      - [x] 单项安装使用 `set -e`，失败后继续并汇总
->      - [ ] ubuntu20 将 tree-sitter 版本修改为 v0.20.8
 
 
 > [!WARNING]

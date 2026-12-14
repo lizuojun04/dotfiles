@@ -1,6 +1,7 @@
 return {
     'akinsho/toggleterm.nvim',
-    version = "*",
+    -- 上游 PR #673 适配 Neovim 0.13，正式版合并后可恢复 version = "*"。
+    commit = "17ef2f7209df969ee2466d8896e3614d75da6032",
     -- config = true
     config = function()
         require("toggleterm").setup{
