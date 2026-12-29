@@ -25,7 +25,7 @@ sounds=(
 )
 
 sound_root=/usr/share/sounds
-current_command=$(jq -r '.scripts["codex-complete-sound"].exec // ""' \
+current_command=$(jq -r '.scripts["pua-complete-sound"].exec // ""' \
   "$HOME/.config/swaync/config.json" 2>/dev/null || true)
 current_sound=${current_command##*"$sound_root"/}
 
@@ -43,7 +43,7 @@ list_sounds() {
       duration='?'
     fi
     current=''
-    [[ $relative == "$current_sound" ]] && current=' [Current Codex notification sound]'
+    [[ $relative == "$current_sound" ]] && current=' [Current PUA completion sound]'
     printf '%02d  %-49s %5s%s\n' "$((i + 1))" "$relative" "$duration" "$current"
   done
 }

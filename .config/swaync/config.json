@@ -29,10 +29,20 @@
   "hide-on-action": true,
   "script-fail-notify": true,
   "scripts": {
-    "codex-complete-sound": {
+    "pua-complete-sound": {
       "exec": "/usr/bin/pw-play /usr/share/sounds/freedesktop/stereo/complete.oga",
-      "app-name": "^kitty$",
-      "summary": "^Codex$"
+      "app-name": "^PUA$",
+      "summary": "^(✓ .+|• (Background task completed|Sign-in completed|Notification test))$"
+    },
+    "pua-attention-sound": {
+      "exec": "/usr/bin/pw-play /usr/share/sounds/Yaru/stereo/dialog-question.oga",
+      "app-name": "^PUA$",
+      "summary": "^! "
+    },
+    "pua-error-sound": {
+      "exec": "/usr/bin/pw-play /usr/share/sounds/freedesktop/stereo/dialog-error.oga",
+      "app-name": "^PUA$",
+      "summary": "^✗ "
     },
     "example-script": {
       "exec": "echo 'Do something...'",
