@@ -24,7 +24,7 @@ bash install.sh --profile desktop --sudo
 默认场景为 `server --no-sudo`，避免普通执行意外安装系统包。
 `desktop` 包含全部公共 CLI，额外安装 Hyprland、satty、Yazi 文件选择器后端、kd、桌面 Zsh 工具及其依赖。
 要让 Firefox 等应用使用 Yazi 打开和保存文件，安装后按 [Yazi 文件选择器配置](default-apps.md#用-yazi-作为打开和保存文件的选择器) 部署用户配置。
-安装器会将 `fzf-preview.sh` 和 `github-contrib` 放到 `~/.local/bin/`，将桌面函数、别名和 kd 补全直接写入 `~/.zshrc`。打开新的 Zsh 即可使用 `fzfp`、`contrib`、`cpic` 和 kd 补全。贡献图沿用本机的 `~/Person/key/github` 凭据，每天首次成功显示后记录日期。
+安装器会将 `fzf-preview.sh`、`github-contrib` 和 `mp` 放到 `~/.local/bin/`，将桌面函数、别名和 kd 补全直接写入 `~/.zshrc`。打开新的 Zsh 即可使用 `fzfp`、`contrib`、`cpic` 和 kd 补全。贡献图沿用本机的 `~/Person/key/github` 凭据，每天首次成功显示后记录日期。
 
 kd 使用 [lizuojun04/kd 的安装脚本](https://github.com/lizuojun04/kd/blob/main/scripts/install.sh)，下载该 fork 的最新 release 到 `~/.local/bin/kd`。本机已有支持 Zsh 补全的 kd 时跳过下载。
 
@@ -33,6 +33,14 @@ Hyprland 配置按原有流程另行同步。使用仓库的 `.config/hypr/` 后
 公共工具包括 kitty、oh-my-zsh、Neovim、tree-sitter、utftex、
 nvm/Node 24、fzf、ripgrep、zoxide、opencode、Codex、bat、lazygit、yazi。
 需要 VPN 时，先手动配置并连接，再运行安装器。
+
+### 剪贴板预览与媒体保存
+
+同步仓库的 `.config/hypr/` 后，按 **Super + Alt + V** 打开历史。用 ↑ 和 ↓ 选择记录，**Ctrl + /** 切换右侧预览，Enter 复制原内容并退出，Ctrl + D 删除选中项，Ctrl + X 确认后清空历史。
+
+预览使用 Kitty 和 fzf 0.67.0。文本通过 bat 高亮，图片和单个本地文件复用 `fzfp` 的 `fzf-preview.sh`。安装 Pillow 后，图片标题会显示像素尺寸。多选文件时显示路径列表，超过 8 MiB 的单个文件只显示路径。
+
+在目标目录运行 [mp](../.local/bin/mp) 命令，例如 `mp cover`。它会按原格式保存剪贴板里的单个图片、视频或音频，自动补上扩展名，例如 `cover.png`。剪贴板只有文字时，`mp` 会从历史里查找最近的媒体。已有同名文件时会提示换名。
 
 ## 权限和依赖
 

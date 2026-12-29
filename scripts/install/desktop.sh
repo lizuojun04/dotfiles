@@ -233,7 +233,7 @@ EOF
 install_desktop_shell() {
     install_packages wl-clipboard file go-mtpfs
     local name
-    for name in fzf-preview.sh github-contrib; do
+    for name in fzf-preview.sh github-contrib mp; do
         install -Dm755 "$DOT_DIR/.local/bin/$name" "$HOME/.local/bin/$name"
     done
     if ! grep -qxF '# GitHub Contributions' "$HOME/.zshrc"; then

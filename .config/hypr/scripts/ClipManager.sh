@@ -7,6 +7,9 @@ case "${1:-}" in
     --store) exec python3 "$script_dir/clipboard.py" store "$2" ;;
     --ui)
         # Kitty executes this script directly, without an interactive shell.
+        export PATH="$HOME/.local/kitty.app/bin:$PATH"
+        # fzf needs color escapes for both bat and Kitty image placeholders.
+        unset NO_COLOR
         export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:-}"
         fzf_config="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/fzf.bash"
         if [[ -r "$fzf_config" ]]; then
@@ -19,9 +22,11 @@ case "${1:-}" in
         flock -n 9 || exit 0
         wl-paste --type text --watch "$0" --store 'text/plain;charset=utf-8' &
         text_pid=$!
-        wl-paste --type image/png --watch "$0" --store image/png &
+        wl-paste --type image --watch "$0" --store image &
         image_pid=$!
-        trap 'kill "$text_pid" "$image_pid" 2>/dev/null || true' EXIT
+        wl-paste --type application/x-ptv-original --watch "$0" --store original &
+        original_pid=$!
+        trap 'kill "$text_pid" "$image_pid" "$original_pid" 2>/dev/null || true' EXIT
         trap 'exit 0' TERM INT
         wait
         ;;

@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Save the selected Wayland media or the last media entry in Hyprland history."""
+import mimetypes
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from urllib.parse import unquote_to_bytes
+
+URI = 'text/uri-list'
+GNOME = 'x-special/gnome-copied-files'
+ORIGINAL = 'application/x-ptv-original'
+MEDIA = ('image/', 'video/', 'audio/')
+
+
+def clipboard(*args, out=subprocess.PIPE):
+    return subprocess.run(['wl-paste', '--no-newline', *args], check=True,
+                          stdout=out, stderr=subprocess.PIPE).stdout
+
+
+def extension(path):
+    mime = subprocess.check_output(
+        ['file', '-Lb', '--mime-type', '--', path], text=True).strip()
+    if mime.startswith(MEDIA):
+        return mimetypes.guess_extension(mime)
+    return None
+
+
+def local_path(data):
+    lines = [v for v in data.splitlines() if v and not v.startswith(b'#')]
+    if lines and lines[0] in (b'copy', b'cut'):
+        lines.pop(0)
+    if len(lines) > 1:
+        raise ValueError('Select just one file for a single output name.')
+    if not lines:
+        return None
+    match = re.fullmatch(br'file://(?:localhost)?(/.*)', lines[0])
+    if match:
+        return Path(os.fsdecode(unquote_to_bytes(match[1])))
+
+
+def latest(tmp):
+    root = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
+    db = root / 'hypr-clipboard/history.sqlite3'
+    if not db.is_file():
+        return tmp, None
+    conn = sqlite3.connect(db.resolve().as_uri() + '?mode=ro', uri=True)
+    try:
+        for mime, data in conn.execute("""
+            SELECT mime, data FROM clips WHERE mime IN (?, ?)
+            OR mime LIKE 'image/%' OR mime LIKE 'video/%' OR mime LIKE 'audio/%'
+            ORDER BY id DESC""", (URI, GNOME)):
+            if mime in (URI, GNOME):
+                path = local_path(data)
+                if path and path.is_file() and (ext := extension(path)):
+                    return path, ext
+            else:
+                tmp.write_bytes(data)
+                return tmp, extension(tmp)
+    finally:
+        conn.close()
+    return tmp, None
+
+
+def select_media(tmp):
+    types = clipboard('--list-types').decode().splitlines()
+    # An original GIF may be offered alongside a single-frame preview.
+    if ORIGINAL in types:
+        mime = ORIGINAL
+    else:
+        for key in (URI, GNOME):
+            if key in types:
+                path = local_path(clipboard('--type', key))
+                if path:
+                    if not path.is_file():
+                        raise ValueError(f'File moved, deleted or unavailable: {path}')
+                    return path, extension(path), 'clipboard'
+        preferred = ['image/gif', 'image/webp', 'image/png', 'image/jpeg']
+        mime = next((t for t in preferred if t in types), None)
+        if not mime:
+            mime = next((t for t in types if t.startswith(MEDIA)), None)
+    if not mime:
+        if not any(t.startswith('text/plain') or t in ('UTF8_STRING','TEXT','STRING') for t in types):
+            raise ValueError('The selection contains no supported media.')
+        path, ext = latest(tmp)
+        return path, ext, 'history'
+    with tmp.open('wb') as out:
+        clipboard('--type', mime, out=out)
+    return tmp, extension(tmp), 'clipboard'
+
+
+def main(name):
+    if not name.strip() or '/' in name or name in ('.', '..'):
+        raise ValueError('Supply a filename in the current directory.')
+    with tempfile.TemporaryDirectory(dir='.', prefix='.mp-') as d:
+        tmp = Path(d) / 'data'
+        path, ext, source = select_media(tmp)
+        if not ext:
+            raise ValueError('No supported image, video or audio found.')
+        suffix = Path(name).suffix.lower()
+        declared = mimetypes.guess_type(name)[0]
+        if suffix != ext and declared and declared.startswith(MEDIA):
+            if declared != mimetypes.guess_type('media' + ext)[0]:
+                raise ValueError(f'Actual format is {ext}. Use a name without extension.')
+        elif suffix != ext:
+            name += ext
+        if os.path.lexists(name):
+            raise FileExistsError(f'{name} already exists. Choose another name.')
+        if path != tmp:
+            subprocess.run(['cp', '--reflink=auto', '--', path, tmp],
+                           check=True, stderr=subprocess.PIPE)
+        # Publish only complete files, without replacing a concurrent writer.
+        os.link(tmp, name)
+        print(f'{source} → {name}')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] in (['-h'], ['--help']):
+        print('Usage: mp <name>\n'
+              'Save the selected image, video or audio in its original format.\n'
+              'If only text is selected, use the most recent media from Win+Alt+V.')
+        sys.exit(0)
+    if len(sys.argv) != 2:
+        sys.exit('Usage: mp <name>')
+    try:
+        main(sys.argv[1])
+    except subprocess.CalledProcessError as e:
+        sys.exit('mp: ' + (e.stderr or b'Could not read clipboard.').decode(errors='replace').strip())
+    except (OSError, ValueError, sqlite3.Error) as e:
+        sys.exit(f'mp: {e}')
